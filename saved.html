@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saved Prompts — Prompt Ghor</title>
+  <meta
+    name="description"
+    content="Access your bookmarked AI prompts, copy prompt code, view creator profiles, and manage saved items on Prompt Ghor."
+  />
+  <meta name="keywords" content="saved prompts, bookmarked AI prompts, Prompt Ghor, prompt library" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="Saved Prompts — Prompt Ghor" />
+  <meta
+    property="og:description"
+    content="Access your bookmarked AI prompts, copy prompt code, and manage saved items on Prompt Ghor."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Prompt Ghor" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Saved Prompts — Prompt Ghor" />
+  <meta
+    name="twitter:description"
+    content="Access your bookmarked AI prompts, copy prompt code, and manage saved items on Prompt Ghor."
+  />
+  <link rel="stylesheet" href="./feed.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    .nav-left-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .saved-verified-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      font-size: 0.65rem;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+
+    .saved-verified-badge.gold {
+      background: linear-gradient(135deg, #ffd178, #f5b041);
+      color: #121218;
+      box-shadow: 0 0 10px rgba(245, 176, 65, 0.45);
+    }
+
+    .saved-verified-badge.blue {
+      background: linear-gradient(135deg, #60a5fa, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.45);
+    }
+
+    .zoomable-saved-img {
+      cursor: zoom-in;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .zoomable-saved-img:hover {
+      border-color: var(--gold);
+      transform: scale(1.005);
+    }
+
+    .saved-lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(5, 5, 9, 0.92);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .saved-lightbox-box {
+      position: relative;
+      max-width: 94vw;
+      max-height: 88vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .saved-lightbox-box img {
+      max-width: 92vw;
+      max-height: 85vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 176, 65, 0.45);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .saved-lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1px solid rgba(245, 176, 65, 0.5);
+      color: var(--text-main);
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .saved-lightbox-close:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    #headerMsgBtn,
+    #headerProfileBtn {
+      position: relative;
+      text-decoration: none;
+    }
+
+    #headerMsgBtn:hover,
+    #headerProfileBtn:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    #headerProfileBtn {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #headerProfileBtn .avatar-sm {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .msg-nav-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #111115;
+      font-size: 0.66rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      border: 1.5px solid var(--bg-surface);
+    }
+
+    .side-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(5, 5, 9, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+    }
+
+    .side-drawer-backdrop.hidden {
+      display: none;
+    }
+
+    .side-drawer-panel {
+      width: 285px;
+      max-width: 82vw;
+      height: 100%;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .side-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .drawer-item-btn i {
+      width: 18px;
+      text-align: center;
+      color: var(--gold);
+    }
+
+    .drawer-item-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border);
+    }
+
+    .drawer-item-btn.danger-item {
+      color: #f87171;
+    }
+
+    .drawer-item-btn.danger-item i {
+      color: #f87171;
+    }
+
+    .drawer-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+
+    .post-top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .post-menu-wrap {
+      position: relative;
+    }
+
+    .post-three-dot-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .post-three-dot-btn:hover {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
+    .post-three-dot-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 4px);
+      min-width: 175px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      z-index: 45;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .post-three-dot-menu.hidden {
+      display: none;
+    }
+
+    .more-menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .more-menu-item:hover {
+      background: var(--bg-surface);
+      color: var(--gold);
+    }
+
+    .more-menu-item.danger {
+      color: #f87171;
+    }
+
+    .more-menu-item i {
+      width: 16px;
+      text-align: center;
+      color: var(--gold);
+    }
+
+    .more-menu-item.danger i {
+      color: #f87171;
+    }
+
+    .delete-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 105;
+      background: rgba(5, 5, 9, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .delete-modal-backdrop.hidden {
+      display: none;
+    }
+
+    .delete-modal-card {
+      width: 100%;
+      max-width: 365px;
+      background: var(--bg-card);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      border-radius: 18px;
+      padding: 22px 20px 20px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .delete-modal-icon-ring {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(248, 113, 113, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #f87171;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    .delete-modal-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .delete-modal-desc {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .delete-modal-post-tag {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .delete-modal-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .delete-btn-cancel {
+      padding: 10px 14px;
+      border-radius: 11px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .delete-btn-confirm {
+      padding: 10px 14px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="fb-shell">
+    <header class="top-nav">
+      <div class="nav-left nav-left-group">
+        <button type="button" id="savedMenuBtn" class="btn-icon" title="Menu" aria-label="Open Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="index.html" class="brand">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Prompt Ghor</span>
+        </a>
+
+        <div class="nav-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input
+            id="savedSearchInput"
+            type="search"
+            placeholder="Search saved prompts..."
+            aria-label="Search saved prompts"
+            autocomplete="off"
+          />
+        </div>
+      </div>
+
+      <nav class="center-tabs" aria-label="Primary Navigation">
+        <a href="index.html" class="tab-btn" title="Home Feed">
+          <i class="fa-solid fa-house"></i>
+          <span>Feed</span>
+        </a>
+        <a href="saved.html" class="drawer-item-btn active-drawer">
+          <i class="fa-solid fa-star"></i>
+          <span>Saved</span>
+        </a>
+        <a href="create.html" class="tab-btn plus-tab" title="Create Prompt">
+          <i class="fa-solid fa-plus"></i>
+          <span>Post</span>
+        </a>
+        <a href="notifications.html" class="tab-btn" title="Notifications">
+          <i class="fa-regular fa-bell"></i>
+          <span>Alerts</span>
+        </a>
+        <a href="profile.html" id="topProfileTab" class="tab-btn" title="My Profile">
+          <i class="fa-regular fa-user"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <div class="nav-right">
+        <div id="guestActions" class="auth-buttons hidden">
+          <a href="login.html" class="btn-outline">Log In</a>
+          <a href="signup.html" class="btn-gold">Sign Up</a>
+        </div>
+
+        <div id="userActions" class="user-menu hidden">
+          <span id="headerUserName" class="user-label hidden"></span>
+          <a href="messages.html" id="headerMsgBtn" class="btn-icon" title="Messages" aria-label="Messages">
+            <i class="fa-regular fa-comment-dots"></i>
+          </a>
+          <a href="profile.html" id="headerProfileBtn" class="btn-icon" title="My Profile" aria-label="My Profile" style="display:inline-flex;align-items:center;justify-content:center;">
+            <img id="headerAvatar" src="" alt="User avatar" class="avatar-sm hidden" />
+            <i class="fa-regular fa-user" id="headerProfileFallbackIcon"></i>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <aside id="savedSideDrawer" class="side-drawer-backdrop hidden" aria-label="Saved Menu">
+      <div class="side-drawer-panel">
+        <div class="side-drawer-head">
+          <span class="brand">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Prompt Ghor</span>
+          </span>
+          <button type="button" id="closeSavedDrawerBtn" class="btn-icon" aria-label="Close Menu">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <a href="index.html?sort=for_you" class="drawer-item-btn">
+          <i class="fa-solid fa-fire"></i>
+          <span>For You</span>
+        </a>
+        <a href="saved.html" class="drawer-item-btn">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="star.html" class="drawer-item-btn">
+          <i class="fa-solid fa-star"></i>
+          <span>Star</span>
+        </a>
+        <a href="suggestions.html" class="drawer-item-btn">
+          <i class="fa-regular fa-lightbulb"></i>
+          <span>Suggestion</span>
+        </a>
+        <a href="settings.html" class="drawer-item-btn">
+          <i class="fa-solid fa-gear"></i>
+          <span>Setting</span>
+        </a>
+        <a href="verification.html" class="drawer-item-btn">
+          <i class="fa-solid fa-certificate"></i>
+          <span>Verification Badge</span>
+        </a>
+        <a href="personal-info.html" class="drawer-item-btn">
+          <i class="fa-regular fa-id-card"></i>
+          <span>Personal Information</span>
+        </a>
+        <a href="wallet.html" class="drawer-item-btn">
+          <i class="fa-solid fa-wallet"></i>
+          <span>Wallet</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <a href="help.html" class="drawer-item-btn">
+          <i class="fa-regular fa-circle-question"></i>
+          <span>Help &amp; Support</span>
+        </a>
+        <a href="privacy.html" class="drawer-item-btn">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Privacy Policy</span>
+        </a>
+        <a href="terms.html" class="drawer-item-btn">
+          <i class="fa-regular fa-file-lines"></i>
+          <span>Terms of Service</span>
+        </a>
+        <a href="about.html" class="drawer-item-btn">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>About</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <button type="button" class="drawer-item-btn" id="drawerLogoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+        <a href="delete-account.html" class="drawer-item-btn danger-item" id="drawerDeleteAccountBtn">
+          <i class="fa-regular fa-trash-can"></i>
+          <span>Delete Account</span>
+        </a>
+      </div>
+    </aside>
+    <main class="main-stream">
+      <div class="mobile-search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input
+          id="mobileSavedSearchInput"
+          type="search"
+          placeholder="Search saved prompts..."
+          aria-label="Search saved prompts"
+          autocomplete="off"
+        />
+      </div>
+
+      <section class="section-bar">
+        <h1 id="streamTitle">Saved Prompts</h1>
+        <span id="savedCount" class="stream-count"></span>
+      </section>
+
+      <section id="savedPostsList" class="posts-list" aria-live="polite"></section>
+    </main>
+    <div id="savedImageLightbox" class="saved-lightbox-backdrop hidden" role="dialog" aria-label="Full size photo">
+      <button type="button" id="closeSavedLightboxBtn" class="saved-lightbox-close" aria-label="Close photo">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="saved-lightbox-box">
+        <img id="savedLightboxFullImg" src="" alt="Full size photo" />
+      </div>
+    </div>
+
+    <div id="savedDeleteConfirmModal" class="delete-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="savedDeleteModalTitle">
+      <div class="delete-modal-card">
+        <div class="delete-modal-icon-ring">
+          <i class="fa-regular fa-trash-can"></i>
+        </div>
+        <h3 id="savedDeleteModalTitle" class="delete-modal-title">Delete Post?</h3>
+        <p class="delete-modal-desc">This post will be permanently removed and cannot be undone.</p>
+        <div id="savedDeleteModalPostTag" class="delete-modal-post-tag hidden"></div>
+        <div class="delete-modal-actions">
+          <button type="button" id="cancelSavedDeleteBtn" class="delete-btn-cancel">Cancel</button>
+          <button type="button" id="confirmSavedDeleteBtn" class="delete-btn-confirm">
+            <i class="fa-solid fa-trash"></i>
+            <span>Delete</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <a href="index.html" class="bnav-btn">
+        <i class="fa-solid fa-house"></i>
+        <span>Feed</span>
+      </a>
+      <a href="saved.html" class="bnav-btn active">
+        <i class="fa-solid fa-bookmark"></i>
+        <span>Saved</span>
+      </a>
+      <a href="create.html" class="bnav-btn plus-bnav" title="Create Prompt">
+        <span class="plus-circle"><i class="fa-solid fa-plus"></i></span>
+        <span>Post</span>
+      </a>
+      <a href="notifications.html" class="bnav-btn" title="Notifications">
+        <i class="fa-regular fa-bell"></i>
+        <span>Alerts</span>
+      </a>
+      <a href="profile.html" id="bottomProfileTab" class="bnav-btn">
+        <i class="fa-regular fa-user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const menuBtn = document.getElementById("savedMenuBtn");
+      const drawer = document.getElementById("savedSideDrawer");
+      const closeDrawerBtn = document.getElementById("closeSavedDrawerBtn");
+
+      function openDrawer() {
+        drawer?.classList.remove("hidden");
+      }
+
+      function closeDrawer() {
+        drawer?.classList.add("hidden");
+      }
+
+      menuBtn?.addEventListener("click", openDrawer);
+      closeDrawerBtn?.addEventListener("click", closeDrawer);
+      drawer?.addEventListener("click", (e) => {
+        if (e.target === drawer) closeDrawer();
+      });
+
+      const delModal = document.getElementById("savedDeleteConfirmModal");
+      const delTag = document.getElementById("savedDeleteModalPostTag");
+      const cancelDelBtn = document.getElementById("cancelSavedDeleteBtn");
+      const confirmDelBtn = document.getElementById("confirmSavedDeleteBtn");
+      let pendingDeleteFn = null;
+
+      function closeDelModal() {
+        delModal?.classList.add("hidden");
+        pendingDeleteFn = null;
+        if (delTag) {
+          delTag.textContent = "";
+          delTag.classList.add("hidden");
+        }
+      }
+
+      window.__openSavedDeleteModal = function (postTitle, onConfirm) {
+        pendingDeleteFn = typeof onConfirm === "function" ? onConfirm : null;
+        if (delTag) {
+          const clean = String(postTitle || "").trim();
+          if (clean) {
+            delTag.textContent = clean;
+            delTag.classList.remove("hidden");
+          } else {
+            delTag.textContent = "";
+            delTag.classList.add("hidden");
+          }
+        }
+        delModal?.classList.remove("hidden");
+      };
+
+      cancelDelBtn?.addEventListener("click", closeDelModal);
+      delModal?.addEventListener("click", (e) => {
+        if (e.target === delModal) closeDelModal();
+      });
+      confirmDelBtn?.addEventListener("click", async () => {
+        const fn = pendingDeleteFn;
+        closeDelModal();
+        if (fn) await fn();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && delModal && !delModal.classList.contains("hidden")) {
+          closeDelModal();
+        }
+      });
+    })();
+  </script>
+  <script type="module" src="./saved.js"></script>
+  <script type="module" src="./msg-badge.js"></script>
+</body>
+</html>

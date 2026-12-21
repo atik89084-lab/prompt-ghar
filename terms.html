@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms of Service — Prompt Ghor</title>
+  <meta
+    name="description"
+    content="Read the Terms of Service for Prompt Ghor, covering account creation rules, account rules, top-up rules, star purchase rules, withdrawal rules, conduct, content, and retention."
+  />
+  <link rel="stylesheet" href="./feed.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    .nav-left-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #headerMsgBtn,
+    #headerProfileBtn {
+      position: relative;
+      text-decoration: none;
+    }
+
+    #headerMsgBtn:hover,
+    #headerProfileBtn:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    #headerProfileBtn {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #headerProfileBtn .avatar-sm {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .side-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(5, 5, 9, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+    }
+
+    .side-drawer-backdrop.hidden {
+      display: none;
+    }
+
+    .side-drawer-panel {
+      width: 285px;
+      max-width: 82vw;
+      height: 100%;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .side-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .drawer-item-btn i {
+      width: 18px;
+      text-align: center;
+      color: var(--gold);
+    }
+
+    .drawer-item-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border);
+    }
+
+    .drawer-item-btn.active-link {
+      background: rgba(245, 176, 65, 0.12);
+      border-color: rgba(245, 176, 65, 0.35);
+      color: var(--gold);
+    }
+
+    .drawer-item-btn.danger-item {
+      color: #f87171;
+    }
+
+    .drawer-item-btn.danger-item i {
+      color: #f87171;
+    }
+
+    .drawer-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+
+    .terms-hero-card,
+    .terms-section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 12px;
+      scroll-margin-top: 76px;
+    }
+
+    .terms-section-card.hidden {
+      display: none;
+    }
+
+    .terms-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(245, 176, 65, 0.14);
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .terms-hero-title {
+      margin: 0 0 8px;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .terms-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .terms-section-title {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .terms-p {
+      margin: 0 0 10px;
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: var(--text-main);
+    }
+
+    .terms-p:last-child {
+      margin-bottom: 0;
+    }
+
+    .terms-muted {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      line-height: 1.6;
+      margin: 0 0 10px;
+    }
+
+    .terms-list {
+      margin: 8px 0 12px;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.87rem;
+      line-height: 1.6;
+      color: var(--text-main);
+    }
+
+    .terms-toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .terms-toc-link {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-decoration: none;
+      color: var(--text-main);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 9px;
+      transition: all 0.15s ease;
+    }
+
+    .terms-toc-link:hover,
+    .terms-toc-link.active-toc {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(245, 176, 65, 0.12);
+    }
+
+    .terms-filter-status {
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .terms-filter-status.hidden {
+      display: none;
+    }
+
+    .terms-clear-filter-btn {
+      background: rgba(245, 176, 65, 0.14);
+      border: 1px solid rgba(245, 176, 65, 0.35);
+      color: var(--gold);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .terms-empty-state {
+      margin-top: 12px;
+      padding: 20px 16px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .terms-empty-state.hidden {
+      display: none;
+    }
+
+    .terms-callout {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(245, 176, 65, 0.08);
+      border: 1px solid rgba(245, 176, 65, 0.28);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--text-main);
+    }
+
+    .terms-warn-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(248, 113, 113, 0.08);
+      border: 1px solid rgba(248, 113, 113, 0.32);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: #fca5a5;
+    }
+
+    .terms-footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="fb-shell">
+    <!-- Top Navigation Bar -->
+    <header class="top-nav">
+      <div class="nav-left nav-left-group">
+        <button type="button" id="termsMenuBtn" class="btn-icon" title="Menu" aria-label="Open Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="index.html" class="brand">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Prompt Ghor</span>
+        </a>
+        <div class="nav-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input
+            id="termsSearchInput"
+            type="search"
+            placeholder="Search terms (account, topup, star, withdraw)..."
+            aria-label="Search terms of service"
+          />
+        </div>
+      </div>
+
+      <!-- Desktop Center Nav Links -->
+      <nav class="center-tabs" aria-label="Primary Navigation">
+        <a href="index.html" class="tab-btn" title="Home Feed">
+          <i class="fa-solid fa-house"></i>
+          <span>Feed</span>
+        </a>
+        <a href="saved.html" class="tab-btn" title="Saved Prompts">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="create.html" class="tab-btn plus-tab" title="Create Prompt">
+          <i class="fa-solid fa-plus"></i>
+          <span>Post</span>
+        </a>
+        <a href="notifications.html" class="tab-btn" title="Notifications">
+          <i class="fa-regular fa-bell"></i>
+          <span>Alerts</span>
+        </a>
+        <a href="profile.html" id="topProfileTab" class="tab-btn" title="My Profile">
+          <i class="fa-regular fa-user"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <!-- Right Auth Controls -->
+      <div class="nav-right">
+        <div id="guestActions" class="auth-buttons">
+          <a href="login.html" class="btn-outline">Log In</a>
+          <a href="signup.html" class="btn-gold">Sign Up</a>
+        </div>
+
+        <div id="userActions" class="user-menu hidden">
+          <span id="headerUserName" class="user-label hidden"></span>
+          <a href="messages.html" id="headerMsgBtn" class="btn-icon" title="Messages" aria-label="Messages">
+            <i class="fa-regular fa-comment-dots"></i>
+          </a>
+          <a href="profile.html" id="headerProfileBtn" class="btn-icon" title="My Profile" aria-label="My Profile" style="display:inline-flex;align-items:center;justify-content:center;">
+            <img id="headerAvatar" src="" alt="User avatar" class="avatar-sm hidden" />
+            <i class="fa-regular fa-user" id="headerProfileFallbackIcon"></i>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Side Drawer Matching App Menu -->
+    <aside id="termsSideDrawer" class="side-drawer-backdrop hidden" aria-label="Navigation Menu">
+      <div class="side-drawer-panel">
+        <div class="side-drawer-head">
+          <span class="brand">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Prompt Ghor</span>
+          </span>
+          <button type="button" id="closeTermsDrawerBtn" class="btn-icon" aria-label="Close Menu">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <a href="index.html?sort=for_you" class="drawer-item-btn">
+          <i class="fa-solid fa-fire"></i>
+          <span>For You</span>
+        </a>
+        <a href="saved.html" class="drawer-item-btn">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="star.html" class="drawer-item-btn">
+          <i class="fa-solid fa-star"></i>
+          <span>Star</span>
+        </a>
+        <a href="suggestions.html" class="drawer-item-btn">
+          <i class="fa-regular fa-lightbulb"></i>
+          <span>Suggestion</span>
+        </a>
+        <a href="settings.html" class="drawer-item-btn">
+          <i class="fa-solid fa-gear"></i>
+          <span>Setting</span>
+        </a>
+        <a href="verification.html" class="drawer-item-btn">
+          <i class="fa-solid fa-certificate"></i>
+          <span>Verification Badge</span>
+        </a>
+        <a href="personal-info.html" class="drawer-item-btn">
+          <i class="fa-regular fa-id-card"></i>
+          <span>Personal Information</span>
+        </a>
+        <a href="wallet.html" class="drawer-item-btn">
+          <i class="fa-solid fa-wallet"></i>
+          <span>Wallet</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <a href="help.html" class="drawer-item-btn">
+          <i class="fa-regular fa-circle-question"></i>
+          <span>Help &amp; Support</span>
+        </a>
+        <a href="privacy.html" class="drawer-item-btn">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Privacy Policy</span>
+        </a>
+        <a href="terms.html" class="drawer-item-btn active-link">
+          <i class="fa-regular fa-file-lines"></i>
+          <span>Terms of Service</span>
+        </a>
+        <a href="about.html" class="drawer-item-btn">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>About</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <button type="button" class="drawer-item-btn" id="drawerLogoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+        <a href="delete-account.html" class="drawer-item-btn danger-item" id="drawerDeleteAccountBtn">
+          <i class="fa-regular fa-trash-can"></i>
+          <span>Delete Account</span>
+        </a>
+      </div>
+    </aside>
+        <!-- Main Terms of Service Content -->
+    <main class="main-stream">
+      <!-- Mobile Search / Filter Bar -->
+      <div class="mobile-search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input
+          id="mobileTermsSearchInput"
+          type="search"
+          placeholder="Search terms of service..."
+          aria-label="Search terms of service"
+        />
+      </div>
+
+      <!-- Hero Summary Card -->
+      <section class="terms-hero-card" data-terms-topic="overview acceptance terms of service rules agreement">
+        <span class="terms-badge">
+          <i class="fa-regular fa-file-lines"></i>
+          <span>Platform Rules &amp; Agreement</span>
+        </span>
+        <h1 class="terms-hero-title">Terms of Service</h1>
+        <div class="terms-meta-row">
+          <span><strong>Platform:</strong> Prompt Ghor</span>
+          <span><strong>Effective Date:</strong> December 20, 2026</span>
+          <span><strong>Last Updated:</strong> December 20, 2026</span>
+        </div>
+        <p class="terms-p">
+          Welcome to <strong>Prompt Ghor</strong>. These Terms of Service ("Terms") govern your access to and use of Prompt Ghor—including creating and managing an account, browsing and sharing prompts, using wallet/top-up features, buying or gifting Stars, requesting withdrawals, and interacting with other members.
+        </p>
+        <p class="terms-muted">
+          By registering an account or using any part of Prompt Ghor, you agree to abide by all rules below. If you disagree with any rule, please do not register or use the platform.
+        </p>
+
+        <nav class="terms-toc" aria-label="Terms of Service Sections">
+          <a href="#sec-account-create" class="terms-toc-link">1. Account Creation Rules</a>
+          <a href="#sec-account-rules" class="terms-toc-link">2. Account Rules &amp; Security</a>
+          <a href="#sec-topup" class="terms-toc-link">3. Top-Up Rules</a>
+          <a href="#sec-star-purchase" class="terms-toc-link">4. Star Purchase Rules</a>
+          <a href="#sec-withdraw" class="terms-toc-link">5. Withdraw Rules</a>
+          <a href="#sec-conduct" class="terms-toc-link">6. Behavior &amp; Conduct</a>
+          <a href="#sec-content" class="terms-toc-link">7. Prompts &amp; Content</a>
+          <a href="#sec-retention" class="terms-toc-link">8. Retention &amp; Updates</a>
+        </nav>
+
+        <div id="termsFilterStatus" class="terms-filter-status hidden" aria-live="polite">
+          <span id="termsFilterStatusText">Showing matching sections</span>
+          <button type="button" id="termsClearFilterBtn" class="terms-clear-filter-btn">Clear Filter</button>
+        </div>
+      </section>
+
+      <!-- Section 1: Account Creation Rules -->
+      <section id="sec-account-create" class="terms-section-card" data-terms-topic="account creation signup register real info email password fake account multiple">
+        <h2 class="terms-section-title">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>1. Account Creation Rules</span>
+        </h2>
+        <p class="terms-p">
+          Anyone creating a new account on Prompt Ghor must follow these registration and sign-up rules:
+        </p>
+        <ul class="terms-list">
+          <li>
+            <strong>Accurate &amp; Honest Registration Details:</strong> You must provide real, accurate, and complete information when opening an account. Submitting false, misleading, or impersonated details is not permitted.
+          </li>
+          <li>
+            <strong>Valid Email &amp; Strong Password:</strong> Register using a valid email address you control and set a strong password so you can recover access or receive security notices when needed.
+          </li>
+          <li>
+            <strong>No Fake, Bot, or Abusive Multiple Accounts:</strong> Creating fake accounts, automated/bot accounts, or multiple accounts to bypass restrictions, manipulate reactions/stars, or abuse promotions/rewards is strictly prohibited.
+          </li>
+          <li>
+            <strong>Agreement Upon Sign-Up:</strong> By completing account creation, you confirm that you have read and accepted these Terms of Service and our Privacy Policy.
+          </li>
+        </ul>
+      </section>
+            <!-- Section 2: Account Rules & Security -->
+      <section id="sec-account-rules" class="terms-section-card" data-terms-topic="account rules security login password share sell suspend ban delete account">
+        <h2 class="terms-section-title">
+          <i class="fa-solid fa-user-shield"></i>
+          <span>2. Account Rules &amp; Security</span>
+        </h2>
+        <p class="terms-p">
+          Once your account is active on Prompt Ghor, you are responsible for keeping it safe and using it properly:
+        </p>
+        <ul class="terms-list">
+          <li>
+            <strong>Credential Confidentiality:</strong> Keep your email, password, and login session secure. Never share your account credentials with unauthorized persons.
+          </li>
+          <li>
+            <strong>No Selling, Renting, or Transferring Accounts:</strong> You may not sell, buy, rent, trade, or transfer your Prompt Ghor account to another person without explicit platform permission.
+          </li>
+          <li>
+            <strong>Responsibility for Account Activity:</strong> Any action, message, post, star transfer, or wallet/withdrawal request made from your account is treated as authorized by you unless proven otherwise through proper security review.
+          </li>
+          <li>
+            <strong>Suspension, Ban &amp; Account Deletion:</strong> Accounts that violate platform rules, engage in fraud, or harm other users may be warned, suspended, or permanently banned. You may also close your account anytime via <strong>Delete Account</strong> in the menu.
+          </li>
+        </ul>
+      </section>
+
+      <!-- Section 3: Top-Up Rules -->
+      <section id="sec-topup" class="terms-section-card" data-terms-topic="topup top up wrong number payment method bkash nagad rejected invalid">
+        <h2 class="terms-section-title">
+          <i class="fa-solid fa-money-bill-transfer"></i>
+          <span>3. Top-Up Rules</span>
+        </h2>
+        <p class="terms-p">
+          When adding balance or submitting a top-up request on Prompt Ghor, users must strictly follow payment instructions and verification details:
+        </p>
+        <ul class="terms-list">
+          <li>
+            <strong>Wrong Number Will Not Be Added:</strong> If you send money to a <strong>wrong number</strong> by mistake during a top-up, that amount <strong>will not be added</strong> to your wallet or account balance.
+          </li>
+          <li>
+            <strong>Payment Method Must Match:</strong> You must select the exact payment method you are actually using. Selecting the <strong>wrong payment method</strong> is not acceptable—for example, if you select <strong>bKash</strong> on the request form and send money via <strong>Nagad</strong>, the top-up <strong>will not be accepted</strong>.
+          </li>
+          <li>
+            <strong>Accurate Transaction Details:</strong> Always double-check the official number, payment channel, amount, and reference/transaction details before submitting a top-up request. Incomplete, mismatched, or unverified submissions may be rejected.
+          </li>
+        </ul>
+        <div class="terms-warn-box">
+          <strong>Important Top-Up Notice:</strong> Sending funds to an incorrect number or using a mismatched payment method (such as selecting bKash and paying through Nagad) makes the top-up invalid—balance will not be credited for such mistakes.
+        </div>
+      </section>
+            <!-- Section 4: Star Purchase Rules -->
+      <section id="sec-star-purchase" class="terms-section-card" data-terms-topic="star purchase buy stars minimum 1 dollar wallet balance required">
+        <h2 class="terms-section-title">
+          <i class="fa-solid fa-star"></i>
+          <span>4. Star Purchase Rules</span>
+        </h2>
+        <p class="terms-p">
+          Purchasing Stars on Prompt Ghor is subject to wallet balance and minimum order requirements:
+        </p>
+        <ul class="terms-list">
+          <li>
+            <strong>Wallet Balance Required:</strong> You <strong>must have sufficient balance in your wallet</strong> to buy Stars. Without available funds in your wallet, Stars <strong>cannot be purchased</strong>.
+          </li>
+          <li>
+            <strong>Minimum $1.00 Purchase Limit:</strong> You must purchase Stars with a <strong>minimum of $1.00</strong> (one US dollar). Orders below the minimum requirement will not be processed.
+          </li>
+          <li>
+            <strong>Order Review &amp; Settlement:</strong> Once a Star purchase order is submitted, it follows standard processing/approval rules, and approved Stars are credited to your Star balance.
+          </li>
+        </ul>
+        <div class="terms-callout">
+          <strong>Star Purchase Checklist:</strong> (1) Wallet must have balance, and (2) minimum Star purchase amount is <strong>$1.00</strong>.
+        </div>
+      </section>
+
+      <!-- Section 5: Withdraw Rules -->
+      <section id="sec-withdraw" class="terms-section-card" data-terms-topic="withdraw withdrawal wrong number payment method prompt ghor team not responsible liability">
+        <h2 class="terms-section-title">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>5. Withdraw Rules</span>
+        </h2>
+        <p class="terms-p">
+          Before submitting any withdrawal request on Prompt Ghor, carefully review your receiving account and channel details:
+        </p>
+        <ul class="terms-list">
+          <li>
+            <strong>Wrong Number Disclaimer:</strong> If you enter a <strong>wrong number</strong> when requesting a withdrawal, the <strong>Prompt Ghor team will not be responsible</strong>.
+          </li>
+          <li>
+            <strong>No Liability for Payment Method or Misdirected Funds:</strong> If you select the <strong>wrong payment method</strong>, if money goes to <strong>another number</strong>, or if any issue occurs due to incorrect details or external channel errors, <strong>Prompt Ghor will never take responsibility or liability</strong> for that loss.
+          </li>
+          <li>
+            <strong>User Verification Before Submit:</strong> Always confirm your chosen payment method and receiving number before confirming a withdrawal. Once processed according to submitted details, requests cannot be reversed by Prompt Ghor.
+          </li>
+        </ul>
+        <div class="terms-warn-box">
+          <strong>Strict Withdraw Disclaimer:</strong> Wrong number, wrong payment method, funds sent to another number, or related issues—<strong>Prompt Ghor</strong> and the <strong>Prompt Ghor team</strong> are not responsible and will never bear liability.
+        </div>
+      </section>
+            <!-- Section 6: Behavior & Conduct -->
+      <section id="sec-conduct" class="terms-section-card" data-terms-topic="behavior conduct bad behavior respect harassment abuse spam cheating">
+        <h2 class="terms-section-title">
+          <i class="fa-solid fa-handshake-angle"></i>
+          <span>6. Behavior &amp; Community Conduct</span>
+        </h2>
+        <p class="terms-p">
+          Prompt Ghor is a shared creative space where respectful interaction is mandatory at all times:
+        </p>
+        <ul class="terms-list">
+          <li>
+            <strong>No Bad Behavior Allowed:</strong> <strong>Bad behavior toward anyone is strictly prohibited.</strong> Members must treat other users, creators, and support/admin staff with basic respect and decency.
+          </li>
+          <li>
+            <strong>Zero Tolerance for Harassment &amp; Abuse:</strong> Insults, threats, bullying, hate speech, targeted harassment, or abusive language in posts, comments, or messages are not allowed.
+          </li>
+          <li>
+            <strong>Fair &amp; Honest Platform Use:</strong> Do not engage in spam, impersonation, fake/manipulated requests, or attempts to exploit or disrupt platform features.
+          </li>
+        </ul>
+      </section>
+
+      <!-- Section 7: Prompts & Content -->
+      <section id="sec-content" class="terms-section-card" data-terms-topic="prompts content copyright ownership sharing prohibited illegal">
+        <h2 class="terms-section-title">
+          <i class="fa-solid fa-terminal"></i>
+          <span>7. Prompts &amp; User Content</span>
+        </h2>
+        <ul class="terms-list">
+          <li>
+            <strong>Your Content Responsibility:</strong> When you publish prompts, text, images, or media, you confirm you have the right to share them and that they do not violate laws or third-party rights.
+          </li>
+          <li>
+            <strong>Prohibited Material:</strong> Do not post illegal content, harmful/dangerous instructions, explicit/non-consensual material, misleading spam, or private personal data of others.
+          </li>
+          <li>
+            <strong>Moderation Rights:</strong> Prompt Ghor reserves the right to remove or restrict content that breaches these Terms or harms community safety.
+          </li>
+        </ul>
+      </section>
+
+      <!-- Section 8: Retention & Updates -->
+      <section id="sec-retention" class="terms-section-card" data-terms-topic="retention 90 days three months security updates changes contact support">
+        <h2 class="terms-section-title">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span>8. Data Retention, Updates &amp; Support</span>
+        </h2>
+        <ul class="terms-list">
+          <li>
+            <strong>03 Months / 90-Day Retention Window:</strong> Certain history or activity records may follow a maximum retention window of <strong>03 months (90 days)</strong> in line with platform storage rules.
+          </li>
+          <li>
+            <strong>Updates to Terms:</strong> We may revise these Terms from time to time as Prompt Ghor updates features or policies. Updating the "Last Updated" date marks the active version, and continued platform use means acceptance of the changes.
+          </li>
+        </ul>
+
+        <div class="terms-footer-actions">
+          <a href="help.html" class="btn-gold" style="text-decoration:none;">
+            <i class="fa-regular fa-circle-question"></i>
+            <span>Help &amp; Support</span>
+          </a>
+          <a href="privacy.html" class="btn-outline" style="text-decoration:none;">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Privacy Policy</span>
+          </a>
+          <a href="about.html" class="btn-outline" style="text-decoration:none;">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>About Prompt Ghor</span>
+          </a>
+        </div>
+      </section>
+
+      <div id="termsEmptyState" class="terms-empty-state hidden">
+        No terms sections match your search query. Try another keyword or click Clear Filter.
+      </div>
+    </main>
+        <!-- Mobile Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <a href="index.html" class="bnav-btn">
+        <i class="fa-solid fa-house"></i>
+        <span>Feed</span>
+      </a>
+      <a href="saved.html" class="bnav-btn">
+        <i class="fa-regular fa-bookmark"></i>
+        <span>Saved</span>
+      </a>
+      <a href="create.html" class="bnav-btn plus-bnav" title="Create Prompt">
+        <span class="plus-circle"><i class="fa-solid fa-plus"></i></span>
+        <span>Post</span>
+      </a>
+      <a href="notifications.html" class="bnav-btn" title="Notifications">
+        <i class="fa-regular fa-bell"></i>
+        <span>Alerts</span>
+      </a>
+      <a href="profile.html" id="bottomProfileTab" class="bnav-btn">
+        <i class="fa-regular fa-user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const menuBtn = document.getElementById("termsMenuBtn");
+      const drawer = document.getElementById("termsSideDrawer");
+      const closeDrawerBtn = document.getElementById("closeTermsDrawerBtn");
+
+      function openDrawer() {
+        drawer?.classList.remove("hidden");
+      }
+
+      function closeDrawer() {
+        drawer?.classList.add("hidden");
+      }
+
+      menuBtn?.addEventListener("click", openDrawer);
+      closeDrawerBtn?.addEventListener("click", closeDrawer);
+      drawer?.addEventListener("click", (e) => {
+        if (e.target === drawer) closeDrawer();
+      });
+
+      const desktopSearch = document.getElementById("termsSearchInput");
+      const mobileSearch = document.getElementById("mobileTermsSearchInput");
+      const sections = Array.from(document.querySelectorAll(".terms-section-card"));
+      const filterStatus = document.getElementById("termsFilterStatus");
+      const filterStatusText = document.getElementById("termsFilterStatusText");
+      const clearFilterBtn = document.getElementById("termsClearFilterBtn");
+      const emptyState = document.getElementById("termsEmptyState");
+      const tocLinks = Array.from(document.querySelectorAll(".terms-toc-link"));
+
+      function filterTermsSections(rawQuery) {
+        const q = String(rawQuery || "").trim().toLowerCase();
+        if (desktopSearch && desktopSearch.value !== rawQuery) desktopSearch.value = rawQuery;
+        if (mobileSearch && mobileSearch.value !== rawQuery) mobileSearch.value = rawQuery;
+
+        let matchCount = 0;
+
+        sections.forEach((sec) => {
+          if (!q) {
+            sec.classList.remove("hidden");
+            matchCount += 1;
+            return;
+          }
+          const haystack = `${sec.dataset.termsTopic || ""} ${sec.textContent || ""}`.toLowerCase();
+          const isMatch = haystack.includes(q);
+          sec.classList.toggle("hidden", !isMatch);
+          if (isMatch) matchCount += 1;
+        });
+
+        if (filterStatus) {
+          if (!q) {
+            filterStatus.classList.add("hidden");
+          } else {
+            filterStatus.classList.remove("hidden");
+            if (filterStatusText) {
+              filterStatusText.textContent = `Found ${matchCount} of ${sections.length} sections for "${rawQuery.trim()}"`;
+            }
+          }
+        }
+
+        emptyState?.classList.toggle("hidden", matchCount > 0);
+      }
+
+      desktopSearch?.addEventListener("input", (e) => filterTermsSections(e.target.value));
+      mobileSearch?.addEventListener("input", (e) => filterTermsSections(e.target.value));
+      clearFilterBtn?.addEventListener("click", () => filterTermsSections(""));
+
+      function syncActiveToc() {
+        const scrollPos = window.scrollY + 130;
+        let currentId = "";
+
+        sections.forEach((sec) => {
+          if (sec.classList.contains("hidden")) return;
+          if (sec.offsetTop <= scrollPos) {
+            currentId = sec.id;
+          }
+        });
+
+        tocLinks.forEach((link) => {
+          const hrefId = (link.getAttribute("href") || "").replace("#", "");
+          link.classList.toggle("active-toc", Boolean(currentId) && hrefId === currentId);
+        });
+      }
+
+      window.addEventListener("scroll", syncActiveToc, { passive: true });
+      syncActiveToc();
+    })();
+  </script>
+  <script type="module" src="./terms.js"></script>
+  <script type="module" src="./msg-badge.js"></script>
+</body>
+</html>

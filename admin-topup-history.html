@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Topup History — Admin Wallet — Prompt Ghor</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="admin.css" />
+  <style>
+    .admin-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .stat-sub-bdt {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--gold, #f5b041);
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .th-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .th-action-link-btn {
+      background: var(--bg-surface, #1d1d28);
+      color: var(--text-main, #fff);
+      border: 1px solid rgba(245, 176, 65, 0.35);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .th-action-link-btn:hover {
+      border-color: var(--gold, #f5b041);
+      color: var(--gold, #f5b041);
+    }
+
+    .th-panel {
+      margin-top: 14px;
+      background: var(--bg-card, #14141c);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .th-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .th-filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .th-filter-btn {
+      background: var(--bg-surface, #1d1d28);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+      color: var(--text-main, #fff);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .th-filter-btn.active,
+    .th-filter-btn:hover {
+      border-color: var(--gold, #f5b041);
+      color: var(--gold, #f5b041);
+      background: rgba(245, 176, 65, 0.1);
+    }
+
+    .th-date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--bg-surface, #1d1d28);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.09));
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .th-date-inputs {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .th-date-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted, #9ca3af);
+      font-weight: 700;
+    }
+
+    .th-date-input,
+    .th-search-input {
+      background: var(--bg-card, #14141c);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+      border-radius: 10px;
+      padding: 8px 11px;
+      color: var(--text-main, #fff);
+      font-size: 0.82rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .th-date-input:focus,
+    .th-search-input:focus {
+      border-color: var(--gold, #f5b041);
+    }
+
+    .th-search-input {
+      min-width: 220px;
+      background: var(--bg-surface, #1d1d28);
+    }
+
+    .th-clear-date-btn {
+      background: var(--bg-card, #14141c);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+      color: var(--text-main, #fff);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .th-clear-date-btn:hover {
+      border-color: var(--gold, #f5b041);
+      color: var(--gold, #f5b041);
+    }
+
+    .th-bulk-delete-btn {
+      background: rgba(248, 113, 113, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #f87171;
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .th-bulk-delete-btn:hover:not(:disabled) {
+      background: rgba(248, 113, 113, 0.25);
+    }
+
+    .th-bulk-delete-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .th-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .th-item-card {
+      background: var(--bg-surface, #1d1d28);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .th-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .th-user-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .th-avatar-link {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--bg-card, #14141c);
+      border: 1px solid rgba(245, 176, 65, 0.35);
+      color: var(--gold, #f5b041);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .th-avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .th-user-name-link {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-main, #fff);
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .th-user-name-link:hover {
+      color: var(--gold, #f5b041);
+      text-decoration: underline;
+    }
+
+    .th-user-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted, #9ca3af);
+      margin-top: 2px;
+    }
+
+    .th-badges-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .th-expired-tag {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: rgba(245, 176, 65, 0.16);
+      color: var(--gold, #f5b041);
+    }
+
+    .th-status-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .th-status-pill.approved {
+      background: rgba(74, 222, 128, 0.16);
+      color: #4ade80;
+    }
+
+    .th-status-pill.rejected {
+      background: rgba(248, 113, 113, 0.16);
+      color: #f87171;
+    }
+
+    .th-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      background: var(--bg-card, #14141c);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.06));
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+    }
+
+    .th-meta-label {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-muted, #9ca3af);
+    }
+
+    .th-meta-val {
+      font-weight: 700;
+      color: var(--text-main, #fff);
+      word-break: break-word;
+    }
+
+    .th-meta-val.gold {
+      color: var(--gold, #f5b041);
+      font-weight: 800;
+    }
+
+    .th-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .th-delete-btn {
+      background: rgba(248, 113, 113, 0.14);
+      color: #f87171;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .th-delete-btn:hover:not(:disabled) {
+      background: rgba(248, 113, 113, 0.24);
+    }
+
+    .th-status-msg {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--gold, #f5b041);
+      min-height: 18px;
+    }
+
+    .th-status-msg.error {
+      color: #f87171;
+    }
+
+    .th-status-msg.success {
+      color: #4ade80;
+    }
+
+    .th-empty-box {
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px dashed var(--border, rgba(255, 255, 255, 0.14));
+      color: var(--text-muted, #9ca3af);
+      font-size: 0.86rem;
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .admin-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .th-meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 540px) {
+      .admin-stats-grid,
+      .th-meta-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .th-search-input {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-page">
+    <header class="admin-topbar">
+      <div class="admin-brand-wrap">
+        <a href="admin.html" class="admin-brand">
+          <span class="brand-badge-icon"><i class="fa-solid fa-bolt"></i></span>
+          <span>Prompt Ghor</span>
+        </a>
+        <span class="admin-role-tag"><i class="fa-solid fa-crown"></i> SUPER ADMIN</span>
+      </div>
+
+      <div class="admin-top-actions">
+        <div id="adminProfileChip" class="admin-profile-chip hidden">
+          <i class="fa-solid fa-user-shield"></i>
+          <span id="adminDisplayName">Admin</span>
+        </div>
+        <a href="index.html" class="admin-link-btn" title="Open Main Site">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          <span>View Site</span>
+        </a>
+        <button type="button" id="adminLogoutBtn" class="admin-logout-btn" title="Sign Out">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="admin-subnav" aria-label="Admin Navigation">
+      <a href="admin.html" class="admin-nav-btn">
+        <i class="fa-solid fa-gauge-high"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="post-manage.html" class="admin-nav-btn">
+        <i class="fa-solid fa-layer-group"></i>
+        <span>Post Manage</span>
+        <span id="navPostsBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="user.html" class="admin-nav-btn">
+        <i class="fa-solid fa-users-gear"></i>
+        <span>Users &amp; Roles</span>
+        <span id="navUsersBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="admin-wallet.html" class="admin-nav-btn active">
+        <i class="fa-solid fa-wallet"></i>
+        <span>Admin Wallet</span>
+        <span id="navWalletBadge" class="nav-count-pill">0</span>
+      </a>
+      <button type="button" id="refreshTopupHistoryBtn" class="admin-nav-btn refresh-btn">
+        <i class="fa-solid fa-rotate-right"></i>
+        <span>Refresh</span>
+      </button>
+    </nav>
+
+    <main class="admin-main">
+      <div id="adminGuardBox" class="admin-guard-box">
+        <i class="fa-solid fa-shield-halved"></i>
+        <h2>Verifying Admin Authority...</h2>
+        <p>Checking Firestore role permissions for top-up history.</p>
+      </div>
+
+      <div id="adminContent" class="admin-content hidden">
+        <section class="admin-hero-banner">
+          <div>
+            <span class="hero-kicker">90-Day History Cleanup</span>
+            <h1>Topup History</h1>
+            <p class="admin-sub">Filter by date and delete records older than 90 days permanently from Firestore.</p>
+          </div>
+          <div class="th-header-actions">
+            <a href="admin-topup-requests.html" class="th-action-link-btn">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Top Up Requests</span>
+            </a>
+            <a href="admin-wallet.html" class="th-action-link-btn">
+              <i class="fa-solid fa-wallet"></i>
+              <span>Admin Wallet</span>
+            </a>
+          </div>
+        </section>
+
+        <section class="admin-stats-grid" aria-label="Topup History Summary">
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Approved Amount</span>
+              <span class="stat-icon"><i class="fa-solid fa-circle-check"></i></span>
+            </div>
+            <strong id="thApprovedUsd" class="stat-num">$0.00</strong>
+            <span id="thApprovedBdt" class="stat-sub-bdt">0 BDT • $1 = 133 BDT</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Approved Count</span>
+              <span class="stat-icon"><i class="fa-solid fa-check-double"></i></span>
+            </div>
+            <strong id="thApprovedCount" class="stat-num">0</strong>
+            <span class="stat-hint">Credited to wallets</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">90+ Days Old</span>
+              <span class="stat-icon"><i class="fa-solid fa-calendar-xmark"></i></span>
+            </div>
+            <strong id="thExpiredCount" class="stat-num">0</strong>
+            <span class="stat-hint">Eligible to delete</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Total History Logs</span>
+              <span class="stat-icon"><i class="fa-solid fa-clock-rotate-left"></i></span>
+            </div>
+            <strong id="thTotalCount" class="stat-num">0</strong>
+            <span class="stat-hint">Processed top-ups</span>
+          </div>
+        </section>
+
+        <section class="th-panel" aria-label="Topup History Records">
+          <div class="th-toolbar">
+            <div class="th-filter-group" id="thFilterGroup">
+              <button type="button" class="th-filter-btn active" data-filter="all">All</button>
+              <button type="button" class="th-filter-btn" data-filter="approved">Approved</button>
+              <button type="button" class="th-filter-btn" data-filter="rejected">Rejected</button>
+              <button type="button" class="th-filter-btn" data-filter="over90">90+ Days Old</button>
+            </div>
+
+            <input
+              type="search"
+              id="thSearchInput"
+              class="th-search-input"
+              placeholder="Search user, TrxID, sender or method..."
+            />
+          </div>
+
+          <div class="th-date-row" aria-label="Date Filter & 90-Day Cleanup">
+            <div class="th-date-inputs">
+              <label class="th-date-field">
+                <span>From:</span>
+                <input type="date" id="thFromDate" class="th-date-input" />
+              </label>
+              <label class="th-date-field">
+                <span>To:</span>
+                <input type="date" id="thToDate" class="th-date-input" />
+              </label>
+              <button type="button" id="thClearDatesBtn" class="th-clear-date-btn">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>Clear Dates</span>
+              </button>
+            </div>
+
+            <button type="button" id="thDeleteOver90Btn" class="th-bulk-delete-btn" disabled>
+              <i class="fa-solid fa-trash"></i>
+              <span id="thDeleteOver90Label">Delete 90+ Days Old (0)</span>
+            </button>
+          </div>
+
+          <div id="thStatusMsg" class="th-status-msg" role="status" aria-live="polite"></div>
+
+          <div id="topupHistoryList" class="th-list">
+            <div class="th-empty-box">Loading top-up history...</div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="admin-topup-history.js"></script>
+</body>
+</html>

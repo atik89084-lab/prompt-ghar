@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suggestions — Prompt Ghor</title>
+  <meta
+    name="description"
+    content="Discover suggested AI prompts and creators to follow on Prompt Ghor."
+  />
+  <link rel="stylesheet" href="./feed.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    .nav-left-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .suggest-verified-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      font-size: 0.65rem;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+
+    .suggest-verified-badge.gold {
+      background: linear-gradient(135deg, #ffd178, #f5b041);
+      color: #121218;
+      box-shadow: 0 0 10px rgba(245, 176, 65, 0.45);
+    }
+
+    #headerMsgBtn,
+    #headerProfileBtn {
+      position: relative;
+      text-decoration: none;
+    }
+
+    #headerMsgBtn:hover,
+    #headerProfileBtn:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    #headerProfileBtn {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #headerProfileBtn .avatar-sm {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .side-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(5, 5, 9, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+    }
+
+    .side-drawer-backdrop.hidden {
+      display: none;
+    }
+
+    .side-drawer-panel {
+      width: 285px;
+      max-width: 82vw;
+      height: 100%;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .side-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .drawer-item-btn i {
+      width: 18px;
+      text-align: center;
+      color: var(--gold);
+    }
+
+    .drawer-item-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border);
+    }
+
+    .drawer-item-btn.active-link {
+      background: rgba(245, 176, 65, 0.12);
+      border-color: rgba(245, 176, 65, 0.35);
+      color: var(--gold);
+    }
+
+    .drawer-item-btn.danger-item {
+      color: #f87171;
+    }
+
+    .drawer-item-btn.danger-item i {
+      color: #f87171;
+    }
+
+    .drawer-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+
+    .suggest-block {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .suggest-users-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .suggest-user-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .suggest-user-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .suggest-user-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 1px solid rgba(245, 176, 65, 0.35);
+      color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-weight: 800;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .suggest-user-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .suggest-user-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .suggest-user-name:hover {
+      color: var(--gold);
+    }
+
+    .suggest-user-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .suggest-user-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .suggest-follow-btn {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--gold);
+      background: var(--gold);
+      color: #111115;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .suggest-follow-btn.following {
+      background: var(--bg-surface);
+      color: var(--gold);
+    }
+
+    .suggest-post-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .suggest-post-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .suggest-post-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 0;
+    }
+
+    .suggest-post-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(245, 176, 65, 0.14);
+      color: var(--gold);
+    }
+
+    .suggest-post-img {
+      width: 100%;
+      max-height: none;
+      height: auto;
+      object-fit: contain;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+      cursor: zoom-in;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .suggest-post-img:hover {
+      border-color: var(--gold);
+      transform: scale(1.005);
+    }
+
+    .suggest-post-snippet {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin: 0;
+      word-break: break-word;
+    }
+
+    .suggest-post-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .suggest-mini-btn {
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+
+    .suggest-mini-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .img-lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      background: rgba(5, 5, 9, 0.92);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .img-lightbox-backdrop.hidden {
+      display: none;
+    }
+
+    .img-lightbox-box {
+      position: relative;
+      max-width: 94vw;
+      max-height: 88vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .img-lightbox-box img {
+      max-width: 92vw;
+      max-height: 85vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 176, 65, 0.45);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .img-lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1px solid rgba(245, 176, 65, 0.5);
+      color: var(--text-main);
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .img-lightbox-close:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    .post-top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .post-menu-wrap {
+      position: relative;
+    }
+
+    .post-three-dot-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .post-three-dot-btn:hover {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
+    .post-three-dot-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 4px);
+      min-width: 175px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      z-index: 45;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .post-three-dot-menu.hidden {
+      display: none;
+    }
+
+    .more-menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .more-menu-item:hover {
+      background: var(--bg-surface);
+      color: var(--gold);
+    }
+
+    .more-menu-item.danger {
+      color: #f87171;
+    }
+
+    .more-menu-item i {
+      width: 16px;
+      text-align: center;
+      color: var(--gold);
+    }
+
+    .more-menu-item.danger i {
+      color: #f87171;
+    }
+
+    .delete-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 105;
+      background: rgba(5, 5, 9, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .delete-modal-backdrop.hidden {
+      display: none;
+    }
+
+    .delete-modal-card {
+      width: 100%;
+      max-width: 365px;
+      background: var(--bg-card);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      border-radius: 18px;
+      padding: 22px 20px 20px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .delete-modal-icon-ring {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(248, 113, 113, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #f87171;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    .delete-modal-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .delete-modal-desc {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .delete-modal-post-tag {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .delete-modal-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .delete-btn-cancel {
+      padding: 10px 14px;
+      border-radius: 11px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .delete-btn-confirm {
+      padding: 10px 14px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    @media (max-width: 640px) {
+      .suggest-users-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="fb-shell">
+    <!-- Top Navigation Bar -->
+    <header class="top-nav">
+      <div class="nav-left nav-left-group">
+        <button type="button" id="suggestMenuBtn" class="btn-icon" title="Menu" aria-label="Open Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="index.html" class="brand">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Prompt Ghor</span>
+        </a>
+        <div class="nav-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input
+            id="suggestSearchInput"
+            type="search"
+            placeholder="Search suggested posts or creators..."
+            aria-label="Search suggestions"
+          />
+        </div>
+      </div>
+
+      <!-- Desktop Center Nav Links -->
+      <nav class="center-tabs" aria-label="Primary Navigation">
+        <a href="index.html" class="tab-btn" title="Home Feed">
+          <i class="fa-solid fa-house"></i>
+          <span>Feed</span>
+        </a>
+        <a href="saved.html" class="tab-btn" title="Saved Prompts">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="create.html" class="tab-btn plus-tab" title="Create Prompt">
+          <i class="fa-solid fa-plus"></i>
+          <span>Post</span>
+        </a>
+        <a href="notifications.html" class="tab-btn" title="Notifications">
+          <i class="fa-regular fa-bell"></i>
+          <span>Alerts</span>
+        </a>
+        <a href="profile.html" id="topProfileTab" class="tab-btn" title="My Profile">
+          <i class="fa-regular fa-user"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <!-- Right Auth Controls -->
+      <div class="nav-right">
+        <div id="guestActions" class="auth-buttons hidden">
+          <a href="login.html" class="btn-outline">Log In</a>
+          <a href="signup.html" class="btn-gold">Sign Up</a>
+        </div>
+
+        <div id="userActions" class="user-menu hidden">
+          <span id="headerUserName" class="user-label hidden"></span>
+          <a href="messages.html" id="headerMsgBtn" class="btn-icon" title="Messages" aria-label="Messages">
+            <i class="fa-regular fa-comment-dots"></i>
+          </a>
+          <a href="profile.html" id="headerProfileBtn" class="btn-icon" title="My Profile" aria-label="My Profile" style="display:inline-flex;align-items:center;justify-content:center;">
+            <img id="headerAvatar" src="" alt="User avatar" class="avatar-sm hidden" />
+            <i class="fa-regular fa-user" id="headerProfileFallbackIcon"></i>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Side Drawer Matching Profile Menu -->
+    <aside id="suggestSideDrawer" class="side-drawer-backdrop hidden" aria-label="Suggestions Menu">
+      <div class="side-drawer-panel">
+        <div class="side-drawer-head">
+          <span class="brand">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Prompt Ghor</span>
+          </span>
+          <button type="button" id="closeSuggestDrawerBtn" class="btn-icon" aria-label="Close Menu">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <a href="index.html?sort=for_you" class="drawer-item-btn">
+          <i class="fa-solid fa-fire"></i>
+          <span>For You</span>
+        </a>
+        <a href="saved.html" class="drawer-item-btn">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="star.html" class="drawer-item-btn">
+          <i class="fa-solid fa-star"></i>
+          <span>Star</span>
+        </a>
+        <a href="suggestions.html" class="drawer-item-btn active-link">
+          <i class="fa-regular fa-lightbulb"></i>
+          <span>Suggestion</span>
+        </a>
+        <a href="settings.html" class="drawer-item-btn">
+          <i class="fa-solid fa-gear"></i>
+          <span>Setting</span>
+        </a>
+        <a href="verification.html" class="drawer-item-btn">
+          <i class="fa-solid fa-certificate"></i>
+          <span>Verification Badge</span>
+        </a>
+        <a href="personal-info.html" class="drawer-item-btn">
+          <i class="fa-regular fa-id-card"></i>
+          <span>Personal Information</span>
+        </a>
+        <a href="wallet.html" class="drawer-item-btn">
+          <i class="fa-solid fa-wallet"></i>
+          <span>Wallet</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <a href="help.html" class="drawer-item-btn">
+          <i class="fa-regular fa-circle-question"></i>
+          <span>Help &amp; Support</span>
+        </a>
+        <a href="privacy.html" class="drawer-item-btn">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Privacy Policy</span>
+        </a>
+        <a href="terms.html" class="drawer-item-btn">
+          <i class="fa-regular fa-file-lines"></i>
+          <span>Terms of Service</span>
+        </a>
+        <a href="about.html" class="drawer-item-btn">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>About</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <button type="button" class="drawer-item-btn" id="drawerLogoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+        <a href="delete-account.html" class="drawer-item-btn danger-item" id="drawerDeleteAccountBtn">
+          <i class="fa-regular fa-trash-can"></i>
+          <span>Delete Account</span>
+        </a>
+      </div>
+    </aside>
+    <!-- Main Suggestions Container -->
+    <main class="main-stream">
+      <!-- Mobile Search Bar -->
+      <div class="mobile-search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input
+          id="mobileSuggestSearchInput"
+          type="search"
+          placeholder="Search suggested posts or creators..."
+          aria-label="Search suggestions"
+        />
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="sort-tabs" role="tablist" aria-label="Suggestion Tabs">
+        <button type="button" class="sort-chip active" data-suggest-tab="all">
+          <i class="fa-regular fa-lightbulb"></i>
+          <span>All Suggestions</span>
+        </button>
+        <button type="button" class="sort-chip" data-suggest-tab="posts">
+          <i class="fa-regular fa-newspaper"></i>
+          <span>Suggested Posts</span>
+        </button>
+        <button type="button" class="sort-chip" data-suggest-tab="users">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>Who to Follow</span>
+        </button>
+      </div>
+
+      <!-- Suggested Creators to Follow -->
+      <section id="suggestedUsersSection" class="suggest-block">
+        <div class="section-bar">
+          <h2>People You May Want to Follow</h2>
+          <button type="button" id="shuffleSuggestionsBtn" class="suggest-mini-btn">
+            <i class="fa-solid fa-shuffle"></i>
+            <span>Shuffle</span>
+          </button>
+        </div>
+
+        <div id="suggestedUsersList" class="suggest-users-grid">
+          <div class="empty-box">
+            <i class="fa-regular fa-user"></i>
+            <h3>Loading suggested creators...</h3>
+            <p>Profiles to follow will appear here.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Suggested Posts Stream -->
+      <section id="suggestedPostsSection" class="suggest-block">
+        <div class="section-bar">
+          <h1>Suggested For You</h1>
+          <span id="suggestCount" class="stream-count"></span>
+        </div>
+
+        <div id="suggestedPostsList" class="posts-list" aria-live="polite">
+          <div class="empty-box">
+            <i class="fa-regular fa-newspaper"></i>
+            <h3>No suggested posts yet</h3>
+            <p>Recommended prompts from Prompt Ghor creators will show up here.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+            <!-- Full Size Image Lightbox -->
+    <div id="feedImageLightbox" class="img-lightbox-backdrop hidden" role="dialog" aria-label="Full size post photo">
+      <button type="button" id="closeFeedLightboxBtn" class="img-lightbox-close" aria-label="Close photo">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="img-lightbox-box">
+        <img id="feedLightboxFullImg" src="" alt="Full size post photo" />
+      </div>
+    </div>
+
+    <!-- Delete Confirm Modal -->
+    <div id="suggestDeleteConfirmModal" class="delete-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="suggestDeleteModalTitle">
+      <div class="delete-modal-card">
+        <div class="delete-modal-icon-ring">
+          <i class="fa-regular fa-trash-can"></i>
+        </div>
+        <h3 id="suggestDeleteModalTitle" class="delete-modal-title">Delete Post?</h3>
+        <p class="delete-modal-desc">This post will be permanently removed and cannot be undone.</p>
+        <div id="suggestDeleteModalPostTag" class="delete-modal-post-tag hidden"></div>
+        <div class="delete-modal-actions">
+          <button type="button" id="cancelSuggestDeleteBtn" class="delete-btn-cancel">Cancel</button>
+          <button type="button" id="confirmSuggestDeleteBtn" class="delete-btn-confirm">
+            <i class="fa-solid fa-trash"></i>
+            <span>Delete</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <a href="index.html" class="bnav-btn">
+        <i class="fa-solid fa-house"></i>
+        <span>Feed</span>
+      </a>
+      <a href="saved.html" class="bnav-btn">
+        <i class="fa-regular fa-bookmark"></i>
+        <span>Saved</span>
+      </a>
+      <a href="create.html" class="bnav-btn plus-bnav" title="Create Prompt">
+        <span class="plus-circle"><i class="fa-solid fa-plus"></i></span>
+        <span>Post</span>
+      </a>
+      <a href="notifications.html" class="bnav-btn" title="Notifications">
+        <i class="fa-regular fa-bell"></i>
+        <span>Alerts</span>
+      </a>
+      <a href="profile.html" id="bottomProfileTab" class="bnav-btn">
+        <i class="fa-regular fa-user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const menuBtn = document.getElementById("suggestMenuBtn");
+      const drawer = document.getElementById("suggestSideDrawer");
+      const closeDrawerBtn = document.getElementById("closeSuggestDrawerBtn");
+
+      function openDrawer() {
+        drawer?.classList.remove("hidden");
+      }
+
+      function closeDrawer() {
+        drawer?.classList.add("hidden");
+      }
+
+      menuBtn?.addEventListener("click", openDrawer);
+      closeDrawerBtn?.addEventListener("click", closeDrawer);
+      drawer?.addEventListener("click", (e) => {
+        if (e.target === drawer) closeDrawer();
+      });
+
+      const lightbox = document.getElementById("feedImageLightbox");
+      const lightboxImg = document.getElementById("feedLightboxFullImg");
+      const closeLightboxBtn = document.getElementById("closeFeedLightboxBtn");
+
+      function openLightbox(src) {
+        if (!src || !lightbox || !lightboxImg) return;
+        lightboxImg.src = src;
+        lightbox.classList.remove("hidden");
+      }
+
+      function closeLightbox() {
+        if (!lightbox || !lightboxImg) return;
+        lightbox.classList.add("hidden");
+        lightboxImg.src = "";
+      }
+
+      window.__openSuggestLightbox = openLightbox;
+      closeLightboxBtn?.addEventListener("click", closeLightbox);
+      lightbox?.addEventListener("click", (e) => {
+        if (e.target === lightbox || !e.target.closest(".img-lightbox-box img")) {
+          closeLightbox();
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        const img = e.target.closest("img.suggest-post-img, img.post-image, [data-zoom-src]");
+        if (img) {
+          const src = img.getAttribute("data-zoom-src") || img.getAttribute("src");
+          if (src) openLightbox(src);
+        }
+      });
+
+      const delModal = document.getElementById("suggestDeleteConfirmModal");
+      const delTag = document.getElementById("suggestDeleteModalPostTag");
+      const cancelDelBtn = document.getElementById("cancelSuggestDeleteBtn");
+      const confirmDelBtn = document.getElementById("confirmSuggestDeleteBtn");
+      let pendingDeleteFn = null;
+
+      function closeDelModal() {
+        delModal?.classList.add("hidden");
+        pendingDeleteFn = null;
+        if (delTag) {
+          delTag.textContent = "";
+          delTag.classList.add("hidden");
+        }
+      }
+
+      window.__openSuggestDeleteModal = function (postTitle, onConfirm) {
+        pendingDeleteFn = typeof onConfirm === "function" ? onConfirm : null;
+        if (delTag) {
+          const clean = String(postTitle || "").trim();
+          if (clean) {
+            delTag.textContent = clean;
+            delTag.classList.remove("hidden");
+          } else {
+            delTag.textContent = "";
+            delTag.classList.add("hidden");
+          }
+        }
+        delModal?.classList.remove("hidden");
+      };
+
+      cancelDelBtn?.addEventListener("click", closeDelModal);
+      delModal?.addEventListener("click", (e) => {
+        if (e.target === delModal) closeDelModal();
+      });
+      confirmDelBtn?.addEventListener("click", async () => {
+        const fn = pendingDeleteFn;
+        closeDelModal();
+        if (fn) await fn();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (lightbox && !lightbox.classList.contains("hidden")) {
+            closeLightbox();
+          } else if (delModal && !delModal.classList.contains("hidden")) {
+            closeDelModal();
+          }
+        }
+      });
+    })();
+  </script>
+  <script type="module" src="./suggestions.js"></script>
+  <script type="module" src="./msg-badge.js"></script>
+</body>
+</html>

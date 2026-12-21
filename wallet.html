@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wallet — Prompt Ghor</title>
+  <link rel="stylesheet" href="./feed.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    .nav-left-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #headerMsgBtn,
+    #headerProfileBtn {
+      position: relative;
+      text-decoration: none;
+    }
+
+    #headerMsgBtn:hover,
+    #headerProfileBtn:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    #headerProfileBtn {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #headerProfileBtn .avatar-sm {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .side-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(5, 5, 9, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+    }
+
+    .side-drawer-backdrop.hidden {
+      display: none;
+    }
+
+    .side-drawer-panel {
+      width: 285px;
+      max-width: 82vw;
+      height: 100%;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .side-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .drawer-item-btn i {
+      width: 18px;
+      text-align: center;
+      color: var(--gold);
+    }
+
+    .drawer-item-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border);
+    }
+
+    .drawer-item-btn.active-drawer {
+      background: var(--gold-soft);
+      border-color: rgba(245, 176, 65, 0.35);
+      color: var(--gold);
+    }
+
+    .drawer-item-btn.danger-item {
+      color: #f87171;
+    }
+
+    .drawer-item-btn.danger-item i {
+      color: #f87171;
+    }
+
+    .drawer-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+
+    .wallet-shell {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 12px 92px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .wallet-hero-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .wallet-hero-card {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top right, rgba(245, 176, 65, 0.16), transparent 55%),
+        linear-gradient(155deg, rgba(30, 29, 41, 0.98), rgba(15, 15, 22, 0.99));
+      border: 1px solid rgba(245, 176, 65, 0.36);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .wallet-hero-card.earning-card {
+      background:
+        radial-gradient(circle at top right, rgba(74, 222, 128, 0.12), transparent 55%),
+        linear-gradient(155deg, rgba(24, 32, 29, 0.98), rgba(15, 17, 22, 0.99));
+      border-color: rgba(74, 222, 128, 0.28);
+    }
+
+    .wallet-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .wallet-card-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .wallet-card-label i {
+      color: var(--gold);
+    }
+
+    .wallet-hero-card.earning-card .wallet-card-label i {
+      color: #4ade80;
+    }
+
+    .wallet-rate-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(245, 176, 65, 0.12);
+      border: 1px solid rgba(245, 176, 65, 0.28);
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
+    }
+
+    .wallet-card-amount {
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1.18;
+      margin-top: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .wallet-card-amount.earning-amount {
+      color: #4ade80;
+    }
+
+    .wallet-card-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    .wallet-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wallet-section-card {
+      background: linear-gradient(180deg, rgba(24, 24, 34, 0.96), rgba(18, 18, 26, 0.98));
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .wallet-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wallet-section-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wallet-section-title i {
+      color: var(--gold);
+    }
+
+    .wallet-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .wallet-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .wallet-field.full-span {
+      grid-column: 1 / -1;
+    }
+
+    .wallet-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .wallet-input,
+    .wallet-select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    .wallet-input:focus,
+    .wallet-select:focus {
+      border-color: var(--gold);
+    }
+
+    .payment-methods-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .payment-method-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pm-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .pm-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .pm-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    @media (max-width: 600px) {
+      .wallet-hero-grid,
+      .wallet-form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="fb-shell">
+    <header class="top-nav">
+      <div class="nav-left nav-left-group">
+        <button type="button" id="walletMenuBtn" class="btn-icon" title="Menu" aria-label="Open Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="index.html" class="brand">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Prompt Ghor</span>
+        </a>
+      </div>
+
+      <nav class="center-tabs" aria-label="Primary Navigation">
+        <a href="index.html" class="tab-btn" title="Home Feed">
+          <i class="fa-solid fa-house"></i>
+          <span>Feed</span>
+        </a>
+        <a href="saved.html" class="tab-btn" title="Saved Prompts">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="create.html" class="tab-btn plus-tab" title="Create Prompt">
+          <i class="fa-solid fa-plus"></i>
+          <span>Post</span>
+        </a>
+        <a href="notifications.html" class="tab-btn" title="Notifications">
+          <i class="fa-regular fa-bell"></i>
+          <span>Alerts</span>
+        </a>
+        <a href="profile.html" id="topProfileTab" class="tab-btn" title="My Profile">
+          <i class="fa-regular fa-user"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <div class="nav-right">
+        <div id="guestActions" class="auth-buttons hidden">
+          <a href="login.html" class="btn-outline">Log In</a>
+          <a href="signup.html" class="btn-gold">Sign Up</a>
+        </div>
+
+        <div id="userActions" class="user-menu hidden">
+          <span id="headerUserName" class="user-label hidden"></span>
+          <a href="messages.html" id="headerMsgBtn" class="btn-icon" title="Messages" aria-label="Messages">
+            <i class="fa-regular fa-comment-dots"></i>
+          </a>
+          <a href="profile.html" id="headerProfileBtn" class="btn-icon" title="My Profile" aria-label="My Profile" style="display:inline-flex;align-items:center;justify-content:center;">
+            <img id="headerAvatar" src="" alt="User avatar" class="avatar-sm hidden" />
+            <i class="fa-regular fa-user" id="headerProfileFallbackIcon"></i>
+          </a>
+          <button id="logoutBtn" type="button" class="btn-icon hidden" title="Log Out" aria-label="Log Out">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <aside id="walletSideDrawer" class="side-drawer-backdrop hidden" aria-label="Wallet Menu">
+      <div class="side-drawer-panel">
+        <div class="side-drawer-head">
+          <span class="brand">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Prompt Ghor</span>
+          </span>
+          <button type="button" id="closeWalletDrawerBtn" class="btn-icon" aria-label="Close Menu">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <a href="index.html?sort=for_you" class="drawer-item-btn">
+          <i class="fa-solid fa-fire"></i>
+          <span>For You</span>
+        </a>
+        <a href="saved.html" class="drawer-item-btn">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="star.html" class="drawer-item-btn">
+          <i class="fa-solid fa-star"></i>
+          <span>Star</span>
+        </a>
+        <a href="suggestions.html" class="drawer-item-btn">
+          <i class="fa-regular fa-lightbulb"></i>
+          <span>Suggestion</span>
+        </a>
+        <a href="settings.html" class="drawer-item-btn">
+          <i class="fa-solid fa-gear"></i>
+          <span>Setting</span>
+        </a>
+        <a href="verification.html" class="drawer-item-btn">
+          <i class="fa-solid fa-certificate"></i>
+          <span>Verification Badge</span>
+        </a>
+        <a href="personal-info.html" class="drawer-item-btn">
+          <i class="fa-regular fa-id-card"></i>
+          <span>Personal Information</span>
+        </a>
+        <a href="wallet.html" class="drawer-item-btn active-drawer">
+          <i class="fa-solid fa-wallet"></i>
+          <span>Wallet</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <a href="help.html" class="drawer-item-btn">
+          <i class="fa-regular fa-circle-question"></i>
+          <span>Help &amp; Support</span>
+        </a>
+        <a href="privacy.html" class="drawer-item-btn">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Privacy Policy</span>
+        </a>
+        <a href="terms.html" class="drawer-item-btn">
+          <i class="fa-regular fa-file-lines"></i>
+          <span>Terms of Service</span>
+        </a>
+        <a href="about.html" class="drawer-item-btn">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>About</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <button type="button" class="drawer-item-btn" id="drawerLogoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+        <a href="delete-account.html" class="drawer-item-btn danger-item" id="drawerDeleteAccountBtn">
+          <i class="fa-regular fa-trash-can"></i>
+          <span>Delete Account</span>
+        </a>
+      </div>
+    </aside>
+
+    <main class="wallet-shell">
+      <section class="wallet-hero-grid">
+        <div class="wallet-hero-card">
+          <div>
+            <div class="wallet-card-top">
+              <div class="wallet-card-label">
+                <i class="fa-solid fa-wallet"></i>
+                <span>Wallet Balance</span>
+              </div>
+              <span class="wallet-rate-pill">$1 = 133 BDT</span>
+            </div>
+            <div id="walletBalanceDisplay" class="wallet-card-amount">$0.00</div>
+            <div id="walletBalanceBdtSub" class="wallet-card-sub">0 BDT • Available for Top Up &amp; Withdraw</div>
+          </div>
+          <div class="wallet-hero-actions">
+            <a href="topup.html" id="topUpLinkBtn" class="btn-gold" style="text-decoration:none;">
+              <i class="fa-solid fa-plus"></i>
+              <span>Top Up</span>
+            </a>
+            <a href="withdraw.html" id="withdrawLinkBtn" class="btn-outline" style="text-decoration:none;">
+              <i class="fa-solid fa-arrow-up-from-bracket"></i>
+              <span>Withdraw</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="wallet-hero-card earning-card">
+          <div>
+            <div class="wallet-card-top">
+              <div class="wallet-card-label">
+                <i class="fa-solid fa-coins"></i>
+                <span>Total Earnings</span>
+              </div>
+              <span class="wallet-rate-pill">Creator</span>
+            </div>
+            <div id="earningBalanceDisplay" class="wallet-card-amount earning-amount">$0.00</div>
+            <div id="earningBdtSub" class="wallet-card-sub">0 BDT • Stars Earned: ⭐ 0</div>
+          </div>
+          <div class="wallet-hero-actions">
+            <a href="star.html" class="btn-outline" style="text-decoration:none;">
+              <i class="fa-solid fa-star"></i>
+              <span>Buy Stars</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="wallet-section-card">
+        <div class="wallet-section-head">
+          <h2 class="wallet-section-title">
+            <i class="fa-solid fa-credit-card"></i>
+            <span>Add Payment Method</span>
+          </h2>
+          <span id="savedMethodsCount" class="badge-muted">0 saved</span>
+        </div>
+
+        <div class="wallet-form-grid">
+          <div class="wallet-field">
+            <label for="pmProviderSelect" class="wallet-label">Method Type</label>
+            <select id="pmProviderSelect" class="wallet-select">
+              <option value="bKash">bKash</option>
+              <option value="Nagad">Nagad</option>
+              <option value="Rocket">Rocket</option>
+              <option value="Bank">Bank Account</option>
+              <option value="Binance">Binance</option>
+            </select>
+          </div>
+
+          <div class="wallet-field">
+            <label for="pmAccountInput" class="wallet-label">Account / Wallet Number</label>
+            <input
+              type="text"
+              id="pmAccountInput"
+              class="wallet-input"
+              placeholder="01XXXXXXXXX or account ID"
+            />
+          </div>
+
+          <div class="wallet-field full-span">
+            <label for="pmHolderInput" class="wallet-label">Account Holder Name</label>
+            <input
+              type="text"
+              id="pmHolderInput"
+              class="wallet-input"
+              placeholder="Full name on account"
+            />
+          </div>
+        </div>
+
+        <div class="wallet-hero-actions">
+          <button type="button" id="savePaymentMethodBtn" class="btn-outline">
+            <i class="fa-solid fa-plus"></i>
+            <span>Save Payment Method</span>
+          </button>
+        </div>
+
+        <span id="walletStatusText" class="status-text" role="status" aria-live="polite"></span>
+
+        <div id="paymentMethodsList" class="payment-methods-list">
+          <div class="empty-box" style="padding:14px 10px;">
+            <p>No payment methods saved yet.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <a href="index.html" class="bnav-btn">
+        <i class="fa-solid fa-house"></i>
+        <span>Feed</span>
+      </a>
+      <a href="saved.html" class="bnav-btn">
+        <i class="fa-regular fa-bookmark"></i>
+        <span>Saved</span>
+      </a>
+      <a href="create.html" class="bnav-btn plus-bnav" title="Post Prompt">
+        <span class="plus-circle"><i class="fa-solid fa-plus"></i></span>
+        <span>Post</span>
+      </a>
+      <a href="notifications.html" class="bnav-btn">
+        <i class="fa-regular fa-bell"></i>
+        <span>Alerts</span>
+      </a>
+      <a href="profile.html" id="bottomProfileTab" class="bnav-btn">
+        <i class="fa-regular fa-user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const menuBtn = document.getElementById("walletMenuBtn");
+      const drawer = document.getElementById("walletSideDrawer");
+      const closeDrawerBtn = document.getElementById("closeWalletDrawerBtn");
+
+      function openDrawer() {
+        drawer?.classList.remove("hidden");
+      }
+
+      function closeDrawer() {
+        drawer?.classList.add("hidden");
+      }
+
+      menuBtn?.addEventListener("click", openDrawer);
+      closeDrawerBtn?.addEventListener("click", closeDrawer);
+      drawer?.addEventListener("click", (e) => {
+        if (e.target === drawer) closeDrawer();
+      });
+    })();
+  </script>
+  <script type="module" src="./wallet.js"></script>
+  <script type="module" src="./msg-badge.js"></script>
+</body>
+</html>

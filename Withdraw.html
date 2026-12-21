@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Withdraw Funds — Prompt Ghor</title>
+  <link rel="stylesheet" href="./feed.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    .nav-left-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #headerMsgBtn,
+    #headerProfileBtn {
+      position: relative;
+      text-decoration: none;
+    }
+
+    #headerMsgBtn:hover,
+    #headerProfileBtn:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    #headerProfileBtn {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #headerProfileBtn .avatar-sm {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .side-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(5, 5, 9, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+    }
+
+    .side-drawer-backdrop.hidden {
+      display: none;
+    }
+
+    .side-drawer-panel {
+      width: 285px;
+      max-width: 82vw;
+      height: 100%;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .side-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .drawer-item-btn i {
+      width: 18px;
+      text-align: center;
+      color: var(--gold);
+    }
+
+    .drawer-item-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border);
+    }
+
+    .drawer-item-btn.active-drawer {
+      background: var(--gold-soft);
+      border-color: rgba(245, 176, 65, 0.35);
+      color: var(--gold);
+    }
+
+    .drawer-item-btn.danger-item {
+      color: #f87171;
+    }
+
+    .drawer-item-btn.danger-item i {
+      color: #f87171;
+    }
+
+    .drawer-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+
+    .withdraw-shell {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 12px 92px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .withdraw-balance-card {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top right, rgba(245, 176, 65, 0.18), transparent 55%),
+        linear-gradient(150deg, rgba(31, 30, 44, 0.98), rgba(15, 15, 22, 0.99));
+      border: 1px solid rgba(245, 176, 65, 0.38);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .withdraw-balance-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .withdraw-balance-usd {
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1.18;
+      margin-top: 5px;
+      letter-spacing: -0.02em;
+    }
+
+    .withdraw-balance-bdt {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .withdraw-stats-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .withdraw-stat-pill {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(245, 176, 65, 0.28);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .withdraw-stat-pill i {
+      color: var(--gold);
+    }
+
+    .withdraw-section-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(24, 24, 34, 0.97), rgba(17, 17, 25, 0.99));
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .withdraw-section-card.submitting-glow {
+      border-color: var(--gold);
+      animation: withdrawCardPulse 1.3s ease-in-out infinite;
+    }
+
+    @keyframes withdrawCardPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(245, 176, 65, 0.25);
+      }
+      50% {
+        box-shadow: 0 0 24px rgba(245, 176, 65, 0.22);
+      }
+    }
+
+    .withdraw-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .withdraw-section-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .withdraw-section-title i {
+      color: var(--gold);
+    }
+
+    .method-availability-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 8px;
+    }
+
+    .method-status-tile {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .method-status-tile.is-unavailable {
+      opacity: 0.72;
+      border-color: rgba(248, 113, 113, 0.35);
+      background: rgba(248, 113, 113, 0.05);
+    }
+
+    .method-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .method-avail-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .method-avail-badge.available {
+      background: rgba(74, 222, 128, 0.14);
+      color: #4ade80;
+    }
+
+    .method-avail-badge.not-available {
+      background: rgba(248, 113, 113, 0.16);
+      color: #f87171;
+    }
+
+    .method-tile-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    .withdraw-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .withdraw-quick-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    }
+
+    .withdraw-quick-btn:hover {
+      border-color: rgba(245, 176, 65, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .withdraw-quick-btn.selected {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      box-shadow: 0 6px 16px rgba(245, 176, 65, 0.12);
+    }
+
+    .withdraw-quick-usd {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .withdraw-quick-bdt {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .withdraw-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .withdraw-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .withdraw-field.full-span {
+      grid-column: 1 / -1;
+    }
+
+    .withdraw-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .withdraw-input,
+    .withdraw-select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    .withdraw-input:focus,
+    .withdraw-select:focus {
+      border-color: var(--gold);
+    }
+
+    .withdraw-input:disabled,
+    .withdraw-select:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .withdraw-summary-box {
+      background: var(--bg-surface);
+      border: 1px solid rgba(245, 176, 65, 0.22);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+    }
+
+    .withdraw-summary-highlight {
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .withdraw-alert-box {
+      display: none;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background:
+        linear-gradient(135deg, rgba(245, 176, 65, 0.14), rgba(251, 146, 60, 0.06)),
+        var(--bg-surface);
+      border: 1px solid rgba(245, 176, 65, 0.42);
+      border-left: 4px solid var(--gold);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      color: #fde68a;
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.55;
+      animation: fadeSlideUp 0.24s ease;
+    }
+
+    .withdraw-alert-box.is-visible {
+      display: flex;
+    }
+
+    .withdraw-alert-box.is-success {
+      background:
+        linear-gradient(135deg, rgba(74, 222, 128, 0.14), rgba(34, 197, 94, 0.06)),
+        var(--bg-surface);
+      border-color: rgba(74, 222, 128, 0.42);
+      border-left-color: #4ade80;
+      color: #bbf7d0;
+    }
+
+    .withdraw-alert-box.is-error {
+      background:
+        linear-gradient(135deg, rgba(248, 113, 113, 0.14), rgba(239, 68, 68, 0.06)),
+        var(--bg-surface);
+      border-color: rgba(248, 113, 113, 0.42);
+      border-left-color: #f87171;
+      color: #fecaca;
+    }
+
+    .withdraw-alert-icon {
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
+      border-radius: 9px;
+      background: rgba(245, 176, 65, 0.18);
+      border: 1px solid rgba(245, 176, 65, 0.35);
+      color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      margin-top: 1px;
+    }
+
+    .withdraw-alert-box.is-success .withdraw-alert-icon {
+      background: rgba(74, 222, 128, 0.18);
+      border-color: rgba(74, 222, 128, 0.35);
+      color: #4ade80;
+    }
+
+    .withdraw-alert-box.is-error .withdraw-alert-icon {
+      background: rgba(248, 113, 113, 0.18);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #f87171;
+    }
+
+    .withdraw-alert-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .withdraw-alert-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+      margin-bottom: 2px;
+    }
+
+    .withdraw-alert-box.is-success .withdraw-alert-tag {
+      color: #4ade80;
+    }
+
+    .withdraw-alert-box.is-error .withdraw-alert-tag {
+      color: #f87171;
+    }
+
+    .order-anim-banner {
+      background: var(--bg-surface);
+      border: 1px solid rgba(245, 176, 65, 0.4);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: fadeSlideUp 0.28s ease;
+    }
+
+    .order-anim-banner.hidden {
+      display: none;
+    }
+
+    .order-anim-banner.success-anim {
+      border-color: rgba(74, 222, 128, 0.5);
+      background: rgba(74, 222, 128, 0.08);
+    }
+
+    .order-spinner-ring {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border-radius: 50%;
+      border: 3px solid rgba(245, 176, 65, 0.22);
+      border-top-color: var(--gold);
+      animation: spinRing 0.8s linear infinite;
+    }
+
+    .order-anim-banner.success-anim .order-spinner-ring {
+      border: none;
+      background: rgba(74, 222, 128, 0.18);
+      color: #4ade80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: popCheck 0.35s ease;
+    }
+
+    @keyframes spinRing {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes popCheck {
+      0% {
+        transform: scale(0.6);
+      }
+      70% {
+        transform: scale(1.12);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .order-anim-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .order-anim-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .history-nav-btn {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(245, 176, 65, 0.12), rgba(29, 29, 41, 0.96));
+      border: 1px solid rgba(245, 176, 65, 0.36);
+      border-radius: 14px;
+      padding: 14px 15px;
+      color: var(--text-main);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      box-sizing: border-box;
+      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+    }
+
+    .history-nav-btn:hover {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      transform: translateY(-1px);
+    }
+
+    .history-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .history-nav-left i {
+      color: var(--gold);
+      font-size: 0.98rem;
+    }
+
+    .withdraw-info-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      line-height: 1.65;
+    }
+
+    @media (max-width: 540px) {
+      .withdraw-quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .withdraw-form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="fb-shell">
+    <header class="top-nav">
+      <div class="nav-left nav-left-group">
+        <button type="button" id="withdrawMenuBtn" class="btn-icon" title="Menu" aria-label="Open Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="index.html" class="brand">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Prompt Ghor</span>
+        </a>
+      </div>
+
+      <nav class="center-tabs" aria-label="Primary Navigation">
+        <a href="index.html" class="tab-btn" title="Home Feed">
+          <i class="fa-solid fa-house"></i>
+          <span>Feed</span>
+        </a>
+        <a href="saved.html" class="tab-btn" title="Saved Prompts">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="create.html" class="tab-btn plus-tab" title="Create Prompt">
+          <i class="fa-solid fa-plus"></i>
+          <span>Post</span>
+        </a>
+        <a href="notifications.html" class="tab-btn" title="Notifications">
+          <i class="fa-regular fa-bell"></i>
+          <span>Alerts</span>
+        </a>
+        <a href="profile.html" id="topProfileTab" class="tab-btn" title="My Profile">
+          <i class="fa-regular fa-user"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <div class="nav-right">
+        <div id="guestActions" class="auth-buttons hidden">
+          <a href="login.html" class="btn-outline">Log In</a>
+          <a href="signup.html" class="btn-gold">Sign Up</a>
+        </div>
+
+        <div id="userActions" class="user-menu hidden">
+          <span id="headerUserName" class="user-label hidden"></span>
+          <a href="messages.html" id="headerMsgBtn" class="btn-icon" title="Messages" aria-label="Messages">
+            <i class="fa-regular fa-comment-dots"></i>
+          </a>
+          <a href="profile.html" id="headerProfileBtn" class="btn-icon" title="My Profile" aria-label="My Profile" style="display:inline-flex;align-items:center;justify-content:center;">
+            <img id="headerAvatar" src="" alt="User avatar" class="avatar-sm hidden" />
+            <i class="fa-regular fa-user" id="headerProfileFallbackIcon"></i>
+          </a>
+          <button id="logoutBtn" type="button" class="btn-icon hidden" title="Log Out" aria-label="Log Out">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <aside id="withdrawSideDrawer" class="side-drawer-backdrop hidden" aria-label="Withdraw Menu">
+      <div class="side-drawer-panel">
+        <div class="side-drawer-head">
+          <span class="brand">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Prompt Ghor</span>
+          </span>
+          <button type="button" id="closeWithdrawDrawerBtn" class="btn-icon" aria-label="Close Menu">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <a href="index.html?sort=for_you" class="drawer-item-btn">
+          <i class="fa-solid fa-fire"></i>
+          <span>For You</span>
+        </a>
+        <a href="saved.html" class="drawer-item-btn">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="star.html" class="drawer-item-btn">
+          <i class="fa-solid fa-star"></i>
+          <span>Star</span>
+        </a>
+        <a href="star-history.html" class="drawer-item-btn">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span>Star History</span>
+        </a>
+        <a href="suggestions.html" class="drawer-item-btn">
+          <i class="fa-regular fa-lightbulb"></i>
+          <span>Suggestion</span>
+        </a>
+        <a href="settings.html" class="drawer-item-btn">
+          <i class="fa-solid fa-gear"></i>
+          <span>Setting</span>
+        </a>
+        <a href="verification.html" class="drawer-item-btn">
+          <i class="fa-solid fa-certificate"></i>
+          <span>Verification Badge</span>
+        </a>
+        <a href="personal-info.html" class="drawer-item-btn">
+          <i class="fa-regular fa-id-card"></i>
+          <span>Personal Information</span>
+        </a>
+        <a href="wallet.html" class="drawer-item-btn active-drawer">
+          <i class="fa-solid fa-wallet"></i>
+          <span>Wallet</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <a href="help.html" class="drawer-item-btn">
+          <i class="fa-regular fa-circle-question"></i>
+          <span>Help &amp; Support</span>
+        </a>
+        <a href="privacy.html" class="drawer-item-btn">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Privacy Policy</span>
+        </a>
+        <a href="terms.html" class="drawer-item-btn">
+          <i class="fa-regular fa-file-lines"></i>
+          <span>Terms of Service</span>
+        </a>
+        <a href="about.html" class="drawer-item-btn">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>About</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <button type="button" class="drawer-item-btn" id="drawerLogoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+        <a href="delete-account.html" class="drawer-item-btn danger-item" id="drawerDeleteAccountBtn">
+          <i class="fa-regular fa-trash-can"></i>
+          <span>Delete Account</span>
+        </a>
+      </div>
+    </aside>
+
+    <main class="withdraw-shell">
+      <section class="withdraw-balance-card">
+        <div>
+          <div class="withdraw-balance-label">Available Wallet Balance</div>
+          <div id="withdrawWalletUsdDisplay" class="withdraw-balance-usd">$0.00</div>
+          <div id="withdrawWalletBdtSub" class="withdraw-balance-bdt">0 BDT • Rate: $1 = 133 BDT • Min Withdraw: $1.00</div>
+          <div class="withdraw-stats-pills">
+            <span class="withdraw-stat-pill">
+              <i class="fa-solid fa-star"></i>
+              <span>Stars: <strong id="withdrawStarCountDisplay">0</strong></span>
+            </span>
+          </div>
+        </div>
+        <div class="action-group">
+          <a href="wallet.html" class="btn-outline" style="text-decoration:none;">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Wallet</span>
+          </a>
+        </div>
+      </section>
+
+      <section id="withdrawFormCard" class="withdraw-section-card">
+        <div class="withdraw-section-head">
+          <h1 class="withdraw-section-title">
+            <i class="fa-solid fa-money-bill-transfer"></i>
+            <span>Withdraw Funds</span>
+          </h1>
+          <span class="badge-muted">Min $1.00 • $1 = 133 BDT</span>
+        </div>
+
+        <div>
+          <div class="withdraw-label" style="margin-bottom:6px;">Payment Channels &amp; Availability</div>
+          <div id="withdrawMethodsStatusGrid" class="method-availability-list">
+            <div class="method-status-tile">
+              <div class="method-tile-top">
+                <span>Checking channels...</span>
+                <span class="method-avail-badge not-available">Loading</span>
+              </div>
+              <div class="method-tile-sub">Verifying active payment numbers from database.</div>
+            </div>
+          </div>
+          <div id="withdrawAvailabilityNotice" class="status-text" style="margin-top:6px;"></div>
+        </div>
+
+        <div id="withdrawQuickGrid" class="withdraw-quick-grid">
+          <button type="button" class="withdraw-quick-btn selected" data-usd="1">
+            <span class="withdraw-quick-usd">$1</span>
+            <span class="withdraw-quick-bdt">133 BDT</span>
+          </button>
+          <button type="button" class="withdraw-quick-btn" data-usd="5">
+            <span class="withdraw-quick-usd">$5</span>
+            <span class="withdraw-quick-bdt">665 BDT</span>
+          </button>
+          <button type="button" class="withdraw-quick-btn" data-usd="10">
+            <span class="withdraw-quick-usd">$10</span>
+            <span class="withdraw-quick-bdt">1,330 BDT</span>
+          </button>
+          <button type="button" class="withdraw-quick-btn" data-usd="25">
+            <span class="withdraw-quick-usd">$25</span>
+            <span class="withdraw-quick-bdt">3,325 BDT</span>
+          </button>
+        </div>
+
+        <div class="withdraw-form-grid">
+          <div class="withdraw-field">
+            <label for="withdrawUsdInput" class="withdraw-label">Amount (USD, Min $1.00)</label>
+            <input
+              type="number"
+              id="withdrawUsdInput"
+              class="withdraw-input"
+              min="1"
+              step="0.01"
+              placeholder="Enter USD amount (min 1)"
+            />
+          </div>
+
+          <div class="withdraw-field">
+            <label for="withdrawMethodSelect" class="withdraw-label">Payment Method</label>
+            <select id="withdrawMethodSelect" class="withdraw-select">
+              <option value="">Loading methods...</option>
+            </select>
+          </div>
+
+          <div class="withdraw-field full-span">
+            <label for="withdrawReceiverInput" class="withdraw-label">Receiving Account / Wallet Number</label>
+            <input
+              type="text"
+              id="withdrawReceiverInput"
+              class="withdraw-input"
+              placeholder="Enter your receiving account or wallet number"
+            />
+          </div>
+        </div>
+
+        <div class="withdraw-summary-box">
+          <span id="withdrawQuoteUsd">Withdraw: $1.00 (Min $1.00)</span>
+          <span id="withdrawQuoteBdt" class="withdraw-summary-highlight">You Receive: 133 BDT</span>
+        </div>
+
+        <div id="withdrawProcessAnim" class="order-anim-banner hidden" aria-live="polite">
+          <div id="withdrawAnimSpinner" class="order-spinner-ring"></div>
+          <div>
+            <div id="withdrawAnimTitle" class="order-anim-title">Processing Withdraw Request...</div>
+            <div id="withdrawAnimSub" class="order-anim-sub">Submitting your withdrawal request for admin review.</div>
+          </div>
+        </div>
+
+        <div class="action-group">
+          <button type="button" id="submitWithdrawBtn" class="btn-gold">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span id="submitWithdrawBtnLabel">Submit Withdraw Request</span>
+          </button>
+        </div>
+
+        <div id="withdrawAlertCard" class="withdraw-alert-box" role="status" aria-live="polite">
+          <span id="withdrawAlertIcon" class="withdraw-alert-icon">
+            <i class="fa-solid fa-circle-exclamation"></i>
+          </span>
+          <div class="withdraw-alert-content">
+            <div id="withdrawAlertTag" class="withdraw-alert-tag">Minimum $1.00 Rule</div>
+            <span id="withdrawStatusText"></span>
+          </div>
+        </div>
+      </section>
+            <section class="withdraw-section-card">
+        <div class="withdraw-section-head">
+          <h2 class="withdraw-section-title">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>Withdraw History</span>
+          </h2>
+          <span class="badge-muted">Records</span>
+        </div>
+
+        <a href="withdraw-history.html" id="withdrawHistoryBtn" class="history-nav-btn">
+          <span class="history-nav-left">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <span>View Withdraw History</span>
+          </span>
+          <i class="fa-solid fa-chevron-right" style="color:var(--gold);font-size:0.82rem;"></i>
+        </a>
+      </section>
+
+      <section class="withdraw-section-card">
+        <div class="withdraw-section-head">
+          <h2 class="withdraw-section-title">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>How to Withdraw</span>
+          </h2>
+        </div>
+        <ul class="withdraw-info-list">
+          <li>Make sure you have at least $1.00 available in your wallet balance ($1 = 133 BDT).</li>
+          <li>Check the payment channels above and choose an available payment method; channels marked "Not Available" cannot be used.</li>
+          <li>Enter your desired USD amount (minimum $1.00) and your accurate receiving account or wallet number.</li>
+          <li>Double-check your wallet selection and account number before submitting—Prompt Ghor Team takes no responsibility for wrong numbers or mismatched wallets (for example, selecting bKash while entering a Nagad number).</li>
+          <li>Click "Submit Withdraw Request" to send your request for Prompt Ghor verification and track its status in Withdraw History.</li>
+          <li>Please allow 1 to 2 business days after submitting your withdraw request for review and payout processing to your account.</li>
+        </ul>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <a href="index.html" class="bnav-btn">
+        <i class="fa-solid fa-house"></i>
+        <span>Feed</span>
+      </a>
+      <a href="saved.html" class="bnav-btn">
+        <i class="fa-regular fa-bookmark"></i>
+        <span>Saved</span>
+      </a>
+      <a href="create.html" class="bnav-btn plus-bnav" title="Post Prompt">
+        <span class="plus-circle"><i class="fa-solid fa-plus"></i></span>
+        <span>Post</span>
+      </a>
+      <a href="notifications.html" class="bnav-btn">
+        <i class="fa-regular fa-bell"></i>
+        <span>Alerts</span>
+      </a>
+      <a href="profile.html" id="bottomProfileTab" class="bnav-btn">
+        <i class="fa-regular fa-user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+    <script>
+    (function () {
+      const menuBtn = document.getElementById("withdrawMenuBtn");
+      const drawer = document.getElementById("withdrawSideDrawer");
+      const closeDrawerBtn = document.getElementById("closeWithdrawDrawerBtn");
+
+      function openDrawer() {
+        drawer?.classList.remove("hidden");
+      }
+
+      function closeDrawer() {
+        drawer?.classList.add("hidden");
+      }
+
+      menuBtn?.addEventListener("click", openDrawer);
+      closeDrawerBtn?.addEventListener("click", closeDrawer);
+      drawer?.addEventListener("click", (e) => {
+        if (e.target === drawer) closeDrawer();
+      });
+
+      const alertCard = document.getElementById("withdrawAlertCard");
+      const alertIcon = document.getElementById("withdrawAlertIcon");
+      const alertTag = document.getElementById("withdrawAlertTag");
+      const statusText = document.getElementById("withdrawStatusText");
+
+      function syncWithdrawAlert() {
+        if (!alertCard || !statusText) return;
+        const msg = (statusText.textContent || "").trim();
+        alertCard.classList.remove("is-visible", "is-success", "is-error");
+
+        if (!msg) return;
+
+        alertCard.classList.add("is-visible");
+        const lower = msg.toLowerCase();
+
+        if (
+          lower.includes("submitted") ||
+          lower.includes("success") ||
+          lower.includes("approved") ||
+          lower.includes("completed")
+        ) {
+          alertCard.classList.add("is-success");
+          if (alertTag) alertTag.textContent = "Withdraw Submitted";
+          if (alertIcon) alertIcon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+        } else if (
+          lower.includes("error") ||
+          lower.includes("failed") ||
+          lower.includes("invalid") ||
+          lower.includes("not available") ||
+          lower.includes("required")
+        ) {
+          alertCard.classList.add("is-error");
+          if (alertTag) alertTag.textContent = "Withdraw Alert";
+          if (alertIcon) alertIcon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+        } else {
+          if (alertTag) alertTag.textContent = "Minimum $1.00 Rule";
+          if (alertIcon) alertIcon.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i>';
+        }
+      }
+
+      if (statusText) {
+        const observer = new MutationObserver(syncWithdrawAlert);
+        observer.observe(statusText, {
+          characterData: true,
+          childList: true,
+          subtree: true
+        });
+        syncWithdrawAlert();
+      }
+
+      const USD_TO_BDT = 133;
+      const MIN_WITHDRAW_USD = 1;
+      const quickBtns = document.querySelectorAll(".withdraw-quick-btn");
+      const usdInput = document.getElementById("withdrawUsdInput");
+      const quoteUsd = document.getElementById("withdrawQuoteUsd");
+      const quoteBdt = document.getElementById("withdrawQuoteBdt");
+
+      let selectedUsd = 1;
+
+      function refreshQuote(val) {
+        const num = Number(val);
+        const activeUsd = Number.isFinite(num) && num > 0 ? num : selectedUsd;
+        const bdtVal = Number((activeUsd * USD_TO_BDT).toFixed(2));
+        const formattedBdt = bdtVal.toLocaleString("en-US", {
+          minimumFractionDigits: bdtVal % 1 === 0 ? 0 : 2,
+          maximumFractionDigits: 2
+        });
+
+        if (quoteUsd) {
+          quoteUsd.textContent = `Withdraw: $${activeUsd.toLocaleString("en-US", {
+            minimumFractionDigits: activeUsd % 1 === 0 ? 0 : 2,
+            maximumFractionDigits: 2
+          })} (Min $${MIN_WITHDRAW_USD.toFixed(2)})`;
+        }
+        if (quoteBdt) {
+          quoteBdt.textContent = `You Receive: ${formattedBdt} BDT`;
+        }
+      }
+
+      quickBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          quickBtns.forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          selectedUsd = Number(btn.dataset.usd) || MIN_WITHDRAW_USD;
+          if (usdInput) usdInput.value = "";
+          refreshQuote(selectedUsd);
+        });
+      });
+
+      usdInput?.addEventListener("input", () => {
+        const raw = usdInput.value.trim();
+        if (!raw) {
+          refreshQuote(selectedUsd);
+          return;
+        }
+        quickBtns.forEach((b) => b.classList.remove("selected"));
+        const parsed = Number(raw);
+        if (Number.isFinite(parsed) && parsed > 0) {
+          selectedUsd = parsed;
+        }
+        refreshQuote(parsed);
+      });
+
+      refreshQuote(selectedUsd);
+    })();
+  </script>
+  <script type="module" src="./withdraw.js"></script>
+  <script type="module" src="./notif-badge.js"></script>
+  <script type="module" src="./notif-alert.js"></script>
+  <script type="module" src="./msg-badge.js"></script>
+</body>
+</html>

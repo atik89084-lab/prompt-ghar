@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Post Manage — Prompt Ghor Admin</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div class="admin-page">
+    <header class="admin-topbar">
+      <div class="admin-brand-wrap">
+        <a href="admin.html" class="admin-brand">
+          <span class="brand-badge-icon"><i class="fa-solid fa-bolt"></i></span>
+          <span>Prompt Ghor</span>
+        </a>
+        <span class="admin-role-tag"><i class="fa-solid fa-crown"></i> ADMIN</span>
+      </div>
+
+      <div class="admin-top-actions">
+        <a href="index.html" class="admin-link-btn" title="Open Main Site">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          <span>View Site</span>
+        </a>
+        <button type="button" id="adminLogoutBtn" class="admin-logout-btn" title="Sign Out">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="admin-subnav" aria-label="Admin Navigation">
+      <a href="admin.html" class="admin-nav-btn">
+        <i class="fa-solid fa-gauge-high"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="post-manage.html" class="admin-nav-btn active">
+        <i class="fa-solid fa-layer-group"></i>
+        <span>Post Manage</span>
+        <span id="postLoadedBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="user.html" class="admin-nav-btn">
+        <i class="fa-solid fa-users-gear"></i>
+        <span>Users & Roles</span>
+      </a>
+      <button type="button" id="refreshPostsBtn" class="admin-nav-btn refresh-btn">
+        <i class="fa-solid fa-rotate-right"></i>
+        <span>Refresh</span>
+      </button>
+    </nav>
+
+    <main class="admin-main">
+      <div id="adminGuardBox" class="admin-guard-box">
+        <i class="fa-solid fa-shield-halved"></i>
+        <h2>Verifying Admin Access...</h2>
+        <p>Checking administrator permissions for post moderation.</p>
+      </div>
+
+      <div id="adminContent" class="admin-content hidden">
+        <section class="admin-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Posts Moderation</h2>
+              <p class="admin-sub">Tap a post to open it with its ID in index.html, or delete unwanted entries.</p>
+            </div>
+            <div class="panel-controls">
+              <select id="postTypeFilter" class="panel-select" aria-label="Filter posts by type">
+                <option value="all">All Types</option>
+                <option value="image">Image</option>
+                <option value="video">Video</option>
+                <option value="text">Text</option>
+              </select>
+              <input
+                type="text"
+                id="postSearchInput"
+                class="panel-search"
+                placeholder="Search title, prompt, author, or ID..."
+              />
+            </div>
+          </div>
+
+          <div id="adminPostsContainer" class="panel-list">
+            <p class="panel-empty">Loading posts...</p>
+          </div>
+
+          <div class="panel-footer-actions">
+            <button type="button" id="loadMorePostsBtn" class="btn-load-more hidden">
+              <i class="fa-solid fa-angles-down"></i>
+              <span>Load More Posts</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="post-manage.js"></script>
+</body>
+</html>

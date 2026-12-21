@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Reports — Prompt Ghor</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="admin.css" />
+  <style>
+    :root {
+      --rep-gold: #f5b041;
+      --rep-gold-bright: #ffd178;
+      --rep-card-grad: linear-gradient(155deg, rgba(29, 29, 43, 0.98), rgba(14, 14, 21, 0.99));
+      --rep-stat-grad: linear-gradient(160deg, rgba(35, 34, 50, 0.96), rgba(19, 19, 28, 0.99));
+    }
+
+    .reports-hero {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top right, rgba(245, 176, 65, 0.2), transparent 55%),
+        var(--rep-card-grad);
+      border: 1px solid rgba(245, 176, 65, 0.36);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .reports-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .history-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 11px;
+      background: rgba(245, 176, 65, 0.14);
+      border: 1px solid rgba(245, 176, 65, 0.45);
+      color: var(--rep-gold-bright);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 800;
+      transition: all 0.16s ease;
+    }
+
+    .history-nav-btn:hover {
+      background: rgba(245, 176, 65, 0.24);
+      border-color: var(--rep-gold);
+      transform: translateY(-1px);
+    }
+
+    .reports-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .reports-stat-card {
+      background: var(--rep-stat-grad);
+      border: 1px solid rgba(245, 176, 65, 0.18);
+      border-left: 3px solid rgba(245, 176, 65, 0.65);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .reports-toolbar {
+      margin-top: 14px;
+      background: var(--rep-card-grad);
+      border: 1px solid rgba(245, 176, 65, 0.24);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .report-search-wrap {
+      position: relative;
+      min-width: 240px;
+      flex: 1;
+      max-width: 420px;
+    }
+
+    .report-search-wrap i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted, #9ca3af);
+      font-size: 0.84rem;
+    }
+
+    .report-search-input {
+      width: 100%;
+      padding: 9px 12px 9px 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 176, 65, 0.25);
+      background: rgba(12, 12, 18, 0.85);
+      color: var(--text-main, #fff);
+      font-size: 0.84rem;
+      font-family: inherit;
+      box-sizing: border-box;
+    }
+
+    .report-search-input:focus {
+      outline: none;
+      border-color: var(--rep-gold);
+    }
+
+    .reports-list-wrap {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .report-item-card {
+      background: var(--rep-card-grad);
+      border: 1px solid rgba(245, 176, 65, 0.22);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .report-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .report-item-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main, #fff);
+    }
+
+    .report-item-meta {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--text-muted, #9ca3af);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .reporter-profile-link {
+      color: var(--rep-gold-bright);
+      font-weight: 700;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(255, 209, 120, 0.5);
+      padding-bottom: 1px;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .reporter-profile-link:hover {
+      color: #ffffff;
+      border-bottom-color: #ffffff;
+    }
+
+    .report-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: rgba(245, 176, 65, 0.18);
+      color: #ffd178;
+      border: 1px solid rgba(245, 176, 65, 0.4);
+    }
+
+    .report-details-box {
+      background: rgba(12, 12, 19, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+    }
+
+    .report-reason-line {
+      color: #fca5a5;
+      font-weight: 700;
+    }
+
+    .report-note-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 176, 65, 0.24);
+      background: rgba(12, 12, 18, 0.85);
+      color: var(--text-main, #fff);
+      font-size: 0.84rem;
+      font-family: inherit;
+      box-sizing: border-box;
+    }
+
+    .report-note-input:focus {
+      outline: none;
+      border-color: var(--rep-gold);
+    }
+
+    .report-item-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-view-post {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 176, 65, 0.3);
+      background: rgba(245, 176, 65, 0.08);
+      color: var(--rep-gold-bright);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .btn-dismiss-report {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(148, 163, 184, 0.1);
+      color: #e2e8f0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-delete-notify {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-delete-notify:disabled,
+    .btn-dismiss-report:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .reports-toast {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .reports-toast.hidden {
+      display: none;
+    }
+
+    .reports-toast.success {
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
+    }
+
+    .reports-toast.error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .reports-empty-box {
+      background: var(--rep-card-grad);
+      border: 1px solid rgba(245, 176, 65, 0.2);
+      border-radius: 16px;
+      padding: 32px 18px;
+      text-align: center;
+      color: var(--text-muted, #9ca3af);
+    }
+
+    @media (max-width: 900px) {
+      .reports-stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-page">
+    <header class="admin-topbar">
+      <div class="admin-brand-wrap">
+        <a href="admin.html" class="admin-brand">
+          <span class="brand-badge-icon"><i class="fa-solid fa-bolt"></i></span>
+          <span>Prompt Ghor</span>
+        </a>
+        <span class="admin-role-tag"><i class="fa-solid fa-crown"></i> SUPER ADMIN</span>
+      </div>
+
+      <div class="admin-top-actions">
+        <div id="adminProfileChip" class="admin-profile-chip hidden">
+          <i class="fa-solid fa-user-shield"></i>
+          <span id="adminDisplayName">Admin</span>
+        </div>
+        <a href="index.html" class="admin-link-btn" title="Open Main Site">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          <span>View Site</span>
+        </a>
+        <button type="button" id="adminLogoutBtn" class="admin-logout-btn" title="Sign Out">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="admin-subnav" aria-label="Admin Navigation">
+      <a href="admin.html" class="admin-nav-btn">
+        <i class="fa-solid fa-gauge-high"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="post-manage.html" class="admin-nav-btn">
+        <i class="fa-solid fa-layer-group"></i>
+        <span>Post Manage</span>
+        <span id="navPostsBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="admin-reports.html" class="admin-nav-btn active">
+        <i class="fa-solid fa-flag"></i>
+        <span>Reports</span>
+        <span id="navReportsBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="admin-report-history.html" class="admin-nav-btn">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+        <span>Report History</span>
+        <span id="navHistoryBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="user.html" class="admin-nav-btn">
+        <i class="fa-solid fa-users-gear"></i>
+        <span>Users &amp; Roles</span>
+        <span id="navUsersBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="admin-wallet.html" class="admin-nav-btn">
+        <i class="fa-solid fa-wallet"></i>
+        <span>Admin Wallet</span>
+        <span id="navWalletBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="admin-star.html" class="admin-nav-btn">
+        <i class="fa-solid fa-star"></i>
+        <span>Admin Star</span>
+      </a>
+      <button type="button" id="refreshReportsBtn" class="admin-nav-btn refresh-btn">
+        <i class="fa-solid fa-rotate-right"></i>
+        <span>Refresh</span>
+      </button>
+    </nav>
+    <main class="admin-main">
+      <div id="adminGuardBox" class="admin-guard-box">
+        <i class="fa-solid fa-shield-halved"></i>
+        <h2>Verifying Admin Authority...</h2>
+        <p>Checking role permissions for Prompt Ghor moderation panel.</p>
+      </div>
+
+      <div id="adminContent" class="admin-content hidden">
+        <section class="reports-hero">
+          <div>
+            <span class="hero-kicker"><i class="fa-solid fa-flag"></i> Moderation &amp; Reports</span>
+            <h1>Active Post Reports</h1>
+            <p class="admin-sub">Actioned reports are removed from this queue and saved into Report History.</p>
+          </div>
+          <div class="reports-hero-actions">
+            <a href="admin-report-history.html" class="history-nav-btn">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+              <span>Report History</span>
+              <span id="heroHistoryBadge" class="nav-count-pill">0</span>
+            </a>
+            <a href="admin.html" class="admin-link-btn">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Dashboard</span>
+            </a>
+          </div>
+        </section>
+
+        <section class="reports-stats-grid" aria-label="Report Summary">
+          <div class="reports-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Active Reports</span>
+              <span class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></span>
+            </div>
+            <strong id="activeReportsStat" class="stat-num">0</strong>
+            <span class="stat-hint">Pending review in queue</span>
+          </div>
+
+          <div class="reports-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">History Records</span>
+              <span class="stat-icon"><i class="fa-solid fa-clock-rotate-left"></i></span>
+            </div>
+            <strong id="historyCountStat" class="stat-num">0</strong>
+            <span class="stat-hint">Archived after action</span>
+          </div>
+
+          <div class="reports-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Posts Deleted</span>
+              <span class="stat-icon"><i class="fa-solid fa-trash-can"></i></span>
+            </div>
+            <strong id="deletedCountStat" class="stat-num">0</strong>
+            <span class="stat-hint">Removed &amp; notified</span>
+          </div>
+        </section>
+
+        <section class="reports-toolbar" aria-label="Search Reports">
+          <div class="report-search-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input
+              type="text"
+              id="reportSearchInput"
+              class="report-search-input"
+              placeholder="Search reporter name, post title, postId, reason..."
+            />
+          </div>
+
+          <a href="admin-report-history.html" class="admin-link-btn">
+            <i class="fa-solid fa-folder-open"></i>
+            <span>Open Report History</span>
+          </a>
+        </section>
+
+        <div id="reportsActionToast" class="reports-toast hidden" role="alert"></div>
+
+        <section id="reportsListContainer" class="reports-list-wrap" aria-label="Active Reports List">
+          <div class="reports-empty-box">Loading active reports...</div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./admin-reports.js"></script>
+</body>
+</html>

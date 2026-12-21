@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login — Prompt Ghor</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="feed.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div class="fb-shell">
+    <header class="top-nav">
+      <div class="nav-left">
+        <a href="index.html" class="brand">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Prompt Ghor</span>
+        </a>
+      </div>
+
+      <div class="center-tabs">
+        <a href="index.html" class="tab-btn">
+          <i class="fa-solid fa-house"></i>
+          <span>Feed</span>
+        </a>
+        <a href="saved.html" class="tab-btn">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="create.html" class="tab-btn plus-tab">
+          <i class="fa-solid fa-plus"></i>
+          <span>Post</span>
+        </a>
+        <a href="notifications.html" class="tab-btn">
+          <i class="fa-regular fa-bell"></i>
+          <span>Alerts</span>
+        </a>
+        <a href="profile.html" class="tab-btn">
+          <i class="fa-regular fa-user"></i>
+          <span>Profile</span>
+        </a>
+      </div>
+
+      <div class="nav-right">
+        <a href="index.html" class="btn-icon" title="Back to Feed" aria-label="Back to Feed">
+          <i class="fa-solid fa-arrow-left"></i>
+        </a>
+      </div>
+    </header>
+
+    <main class="admin-auth-shell">
+      <section class="admin-auth-card">
+        <div class="admin-auth-badge">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Administrator Portal</span>
+        </div>
+
+        <h1>Admin Sign In</h1>
+        <p class="admin-auth-sub">Sign in with your authorized administrator account to access Prompt Ghor controls.</p>
+
+        <form id="adminLoginForm" novalidate>
+          <div class="admin-field">
+            <label for="adminEmail">Admin Email</label>
+            <div class="admin-input-wrap">
+              <input
+                type="email"
+                id="adminEmail"
+                placeholder="admin@example.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="admin-field">
+            <label for="adminPassword">Password</label>
+            <div class="admin-input-wrap">
+              <input
+                type="password"
+                id="adminPassword"
+                placeholder="Enter password"
+                autocomplete="current-password"
+                required
+              />
+              <button type="button" id="togglePassBtn" class="toggle-pass-btn" aria-label="Show or hide password">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="adminLoginBtn" class="btn-gold admin-login-btn">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>Sign In to Admin</span>
+          </button>
+
+          <div id="adminAuthAlert" class="admin-alert" role="alert"></div>
+        </form>
+
+        <div class="admin-auth-footer">
+          <a href="index.html"><i class="fa-solid fa-house"></i> Back to Feed</a>
+          <a href="login.html">Regular User Login</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="admin-login.js"></script>
+</body>
+</html>

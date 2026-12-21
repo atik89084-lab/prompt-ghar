@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Star — Prompt Ghor</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="admin.css" />
+  <style>
+    .star-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .star-sub-bdt {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--gold, #f5b041);
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .star-action-bar {
+      margin-top: 14px;
+      background: var(--bg-card, #14141c);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .star-bar-note {
+      font-size: 0.82rem;
+      color: var(--text-muted, #a1a1aa);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .star-bar-note i {
+      color: var(--gold, #f5b041);
+    }
+
+    .star-history-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: var(--gold, #f5b041);
+      color: #111118;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .star-history-link:hover {
+      filter: brightness(1.06);
+    }
+
+    .star-requests-card {
+      margin-top: 14px;
+      background: var(--bg-card, #14141c);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .star-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .star-card-head h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main, #fff);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .star-card-head h2 i {
+      color: var(--gold, #f5b041);
+    }
+
+    .star-list-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .star-req-item {
+      background: var(--bg-surface, #1d1d28);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .star-user-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .star-avatar-wrap {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: rgba(245, 176, 65, 0.14);
+      border: 1px solid rgba(245, 176, 65, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold, #f5b041);
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .star-avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .star-user-link {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-main, #fff);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .star-user-link:hover {
+      color: var(--gold, #f5b041);
+      text-decoration: underline;
+    }
+
+    .star-req-meta {
+      font-size: 0.77rem;
+      color: var(--text-muted, #a1a1aa);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    .star-req-amount {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--gold, #f5b041);
+      margin-top: 4px;
+    }
+
+    .star-req-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .star-status-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: capitalize;
+      background: rgba(245, 176, 65, 0.16);
+      color: #f5b041;
+    }
+
+    .star-btn {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .star-btn.approve {
+      background: rgba(74, 222, 128, 0.16);
+      border-color: rgba(74, 222, 128, 0.35);
+      color: #4ade80;
+    }
+
+    .star-btn.reject {
+      background: rgba(248, 113, 113, 0.16);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #f87171;
+    }
+
+    .star-empty-box {
+      padding: 20px;
+      text-align: center;
+      color: var(--text-muted, #a1a1aa);
+      font-size: 0.86rem;
+      background: var(--bg-surface, #1d1d28);
+      border-radius: 12px;
+      border: 1px dashed var(--border, rgba(255, 255, 255, 0.12));
+    }
+
+    .star-status-msg {
+      display: block;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--text-muted, #a1a1aa);
+    }
+
+    .star-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .star-modal-backdrop.hidden {
+      display: none;
+    }
+
+    .star-modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card, #14141c);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .star-modal-box h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: var(--text-main, #fff);
+    }
+
+    .star-modal-box p {
+      margin: 0 0 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted, #a1a1aa);
+    }
+
+    .star-reason-input {
+      width: 100%;
+      min-height: 82px;
+      border-radius: 10px;
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+      background: var(--bg-surface, #1d1d28);
+      color: var(--text-main, #fff);
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      resize: vertical;
+      box-sizing: border-box;
+    }
+
+    .star-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .star-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 500px) {
+      .star-stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-page">
+    <header class="admin-topbar">
+      <div class="admin-brand-wrap">
+        <a href="admin.html" class="admin-brand">
+          <span class="brand-badge-icon"><i class="fa-solid fa-bolt"></i></span>
+          <span>Prompt Ghor</span>
+        </a>
+        <span class="admin-role-tag"><i class="fa-solid fa-crown"></i> SUPER ADMIN</span>
+      </div>
+
+      <div class="admin-top-actions">
+        <div id="adminProfileChip" class="admin-profile-chip hidden">
+          <i class="fa-solid fa-user-shield"></i>
+          <span id="adminDisplayName">Admin</span>
+        </div>
+        <a href="index.html" class="admin-link-btn" title="Open Main Site">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          <span>View Site</span>
+        </a>
+        <button type="button" id="adminLogoutBtn" class="admin-logout-btn" title="Sign Out">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="admin-subnav" aria-label="Admin Navigation">
+      <a href="admin.html" class="admin-nav-btn">
+        <i class="fa-solid fa-gauge-high"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="post-manage.html" class="admin-nav-btn">
+        <i class="fa-solid fa-layer-group"></i>
+        <span>Post Manage</span>
+        <span id="navPostsBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="user.html" class="admin-nav-btn">
+        <i class="fa-solid fa-users-gear"></i>
+        <span>Users &amp; Roles</span>
+        <span id="navUsersBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="admin-wallet.html" class="admin-nav-btn">
+        <i class="fa-solid fa-wallet"></i>
+        <span>Admin Wallet</span>
+        <span id="navWalletBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="admin-star.html" class="admin-nav-btn active">
+        <i class="fa-solid fa-star"></i>
+        <span>Admin Star</span>
+      </a>
+      <button type="button" id="refreshStarBtn" class="admin-nav-btn refresh-btn">
+        <i class="fa-solid fa-rotate-right"></i>
+        <span>Refresh</span>
+      </button>
+    </nav>
+
+    <main class="admin-main">
+      <div id="adminGuardBox" class="admin-guard-box">
+        <i class="fa-solid fa-shield-halved"></i>
+        <h2>Verifying Admin Authority...</h2>
+        <p>Checking Firestore role permissions for Star Purchase control panel.</p>
+      </div>
+
+      <div id="adminContent" class="admin-content hidden">
+        <section class="admin-hero-banner">
+          <div>
+            <span class="hero-kicker">Pending Star Purchase Orders</span>
+            <h1>Admin Star Orders</h1>
+            <p class="admin-sub">1 Star = $0.01 • $1 = 133 BDT • Approve settles held balance &amp; adds stars; Reject refunds held balance to Wallet.</p>
+          </div>
+        </section>
+
+        <section class="star-stats-grid" aria-label="Star Orders & Sales Summary">
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Total Star Orders</span>
+              <span class="stat-icon"><i class="fa-solid fa-receipt"></i></span>
+            </div>
+            <strong id="starTotalOrdersCount" class="stat-num">0</strong>
+            <span class="stat-hint">All star purchase orders</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Total Star Sold (USD)</span>
+              <span class="stat-icon"><i class="fa-solid fa-dollar-sign"></i></span>
+            </div>
+            <strong id="starTotalSoldUsd" class="stat-num">$0.00</strong>
+            <span id="starTotalSoldBdt" class="star-sub-bdt">0 BDT • $1 = 133 BDT</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Pending Orders</span>
+              <span class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></span>
+            </div>
+            <strong id="starPendingOrdersCount" class="stat-num">0</strong>
+            <span class="stat-hint">Waiting for approval</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Approved Orders</span>
+              <span class="stat-icon"><i class="fa-solid fa-circle-check"></i></span>
+            </div>
+            <strong id="starApprovedOrdersCount" class="stat-num">0</strong>
+            <span id="starTotalStarsSold" class="star-sub-bdt">0 Stars delivered</span>
+          </div>
+        </section>
+
+        <section class="star-action-bar" aria-label="Star Queue & History Navigation">
+          <div class="star-bar-note">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>Only pending orders appear here. Approved &amp; rejected orders automatically move to History.</span>
+          </div>
+
+          <a href="admin-star-history.html" class="star-history-link">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>Admin Star History</span>
+          </a>
+        </section>
+
+        <section class="star-requests-card" aria-label="Pending Star Purchase Requests">
+          <div class="star-card-head">
+            <h2>
+              <i class="fa-solid fa-star"></i>
+              <span>Pending Star Purchase Requests</span>
+            </h2>
+            <span id="starVisibleCountBadge" class="nav-count-pill">0</span>
+          </div>
+
+          <div id="starRequestsList" class="star-list-wrap">
+            <div class="star-empty-box">Loading star purchase requests...</div>
+          </div>
+
+          <span id="starStatusMsg" class="star-status-msg" role="status" aria-live="polite"></span>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="rejectReasonModal" class="star-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rejectModalTitle">
+    <div class="star-modal-box">
+      <h3 id="rejectModalTitle">Reject Star Order</h3>
+      <p id="rejectModalSub">Write the reason why this star order is being rejected. Held balance will be refunded to the user's Wallet.</p>
+      <textarea id="rejectReasonInput" class="star-reason-input" placeholder="Example: Invalid request or unable to process order..."></textarea>
+      <div class="star-modal-actions">
+        <button type="button" id="cancelRejectBtn" class="star-btn">Cancel</button>
+        <button type="button" id="confirmRejectBtn" class="star-btn reject">Confirm Reject</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="admin-star.js"></script>
+</body>
+</html>

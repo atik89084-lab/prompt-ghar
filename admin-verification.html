@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verification Requests — Prompt Ghor Admin</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="admin.css" />
+  <style>
+    :root {
+      --dash-gold: #f5b041;
+      --dash-gold-bright: #ffd178;
+      --dash-card-grad: linear-gradient(155deg, rgba(29, 29, 43, 0.98), rgba(14, 14, 21, 0.99));
+      --dash-stat-grad: linear-gradient(160deg, rgba(35, 34, 50, 0.96), rgba(19, 19, 28, 0.99));
+    }
+
+    .admin-hero-banner {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top right, rgba(245, 176, 65, 0.2), transparent 55%),
+        var(--dash-card-grad);
+      border: 1px solid rgba(245, 176, 65, 0.36);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hero-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .admin-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .admin-stat-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--dash-stat-grad);
+      border: 1px solid rgba(245, 176, 65, 0.18);
+      border-left: 3px solid rgba(245, 176, 65, 0.65);
+      border-radius: 16px;
+      padding: 15px 16px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .stat-sub-bdt {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--dash-gold-bright);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .verify-toolbar {
+      margin-top: 14px;
+      background: var(--dash-card-grad);
+      border: 1px solid rgba(245, 176, 65, 0.24);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .verify-filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .verify-filter-btn {
+      padding: 7px 13px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(245, 176, 65, 0.22);
+      color: var(--text-muted, #9ca3af);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.16s ease;
+    }
+
+    .verify-filter-btn:hover,
+    .verify-filter-btn.active {
+      background: rgba(245, 176, 65, 0.16);
+      border-color: var(--dash-gold);
+      color: var(--dash-gold-bright);
+    }
+
+    .verify-search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 240px;
+      flex: 1;
+      max-width: 360px;
+      background: rgba(10, 10, 16, 0.75);
+      border: 1px solid rgba(245, 176, 65, 0.25);
+      border-radius: 11px;
+      padding: 8px 12px;
+    }
+
+    .verify-search-box i {
+      color: var(--dash-gold);
+      font-size: 0.84rem;
+    }
+
+    .verify-search-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-main, #fff);
+      font-size: 0.84rem;
+      font-family: inherit;
+    }
+
+    .verify-requests-wrap {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .verify-req-card {
+      background: var(--dash-card-grad);
+      border: 1px solid rgba(245, 176, 65, 0.22);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .verify-req-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .verify-applicant-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .verify-user-avatar {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      border-radius: 50%;
+      background: rgba(245, 176, 65, 0.16);
+      border: 1px solid rgba(245, 176, 65, 0.42);
+      color: var(--dash-gold-bright);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      overflow: hidden;
+      text-decoration: none;
+    }
+
+    .verify-user-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .verify-user-name {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main, #fff);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .verify-profile-link {
+      color: var(--text-main, #fff);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .verify-profile-link:hover {
+      color: var(--dash-gold-bright);
+      text-decoration: underline;
+    }
+
+    .verify-cat-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(245, 176, 65, 0.14);
+      border: 1px solid rgba(245, 176, 65, 0.34);
+      color: var(--dash-gold-bright);
+    }
+
+    .verify-meta-line {
+      font-size: 0.78rem;
+      color: var(--text-muted, #9ca3af);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .verify-status-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: capitalize;
+    }
+
+    .verify-status-pill.pending {
+      background: rgba(245, 176, 65, 0.16);
+      color: var(--dash-gold-bright);
+      border: 1px solid rgba(245, 176, 65, 0.42);
+    }
+
+    .verify-status-pill.approved {
+      background: rgba(74, 222, 128, 0.14);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.38);
+    }
+
+    .verify-status-pill.rejected {
+      background: rgba(248, 113, 113, 0.14);
+      color: #f87171;
+      border: 1px solid rgba(248, 113, 113, 0.38);
+    }
+
+    .verify-note-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.84rem;
+      color: var(--text-main, #e5e7eb);
+      line-height: 1.5;
+    }
+
+    .verify-proof-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--dash-gold-bright);
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .verify-proof-link:hover {
+      text-decoration: underline;
+    }
+
+    .verify-reject-input {
+      width: 100%;
+      background: rgba(10, 10, 16, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: var(--text-main, #fff);
+      font-size: 0.82rem;
+      font-family: inherit;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    .verify-reject-input:focus {
+      border-color: var(--dash-gold);
+    }
+
+    .verify-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .verify-action-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-approve-verify {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #f5b041, #e09222);
+      color: #121218;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-reject-verify {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      background: rgba(248, 113, 113, 0.12);
+      color: #fca5a5;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-approve-verify:disabled,
+    .btn-reject-verify:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .verify-empty-box {
+      background: var(--dash-card-grad);
+      border: 1px solid rgba(245, 176, 65, 0.2);
+      border-radius: 16px;
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--text-muted, #9ca3af);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 900px) {
+      .admin-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 500px) {
+      .admin-stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-page">
+    <header class="admin-topbar">
+      <div class="admin-brand-wrap">
+        <a href="admin.html" class="admin-brand">
+          <span class="brand-badge-icon"><i class="fa-solid fa-bolt"></i></span>
+          <span>Prompt Ghor</span>
+        </a>
+      </div>
+
+      <div class="admin-top-actions">
+        <a href="admin.html" class="admin-link-btn" title="Back to Admin Dashboard">
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="admin-verification-history.html" class="admin-link-btn" title="Open Verification History">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span>History</span>
+        </a>
+        <a href="index.html" class="admin-link-btn" title="Open Main Site">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          <span>View Site</span>
+        </a>
+        <button type="button" id="adminLogoutBtn" class="admin-logout-btn" title="Sign Out">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <div id="adminGuardBox" class="admin-guard-box">
+        <i class="fa-solid fa-shield-halved"></i>
+        <h2>Verifying Admin Authority...</h2>
+        <p>Checking role permissions for Prompt Ghor control panel.</p>
+      </div>
+
+      <div id="adminContent" class="admin-content hidden">
+        <section class="admin-hero-banner">
+          <div>
+            <span class="hero-kicker"><i class="fa-solid fa-certificate"></i> Badge Moderation</span>
+            <h1>Verification Requests</h1>
+            <p class="admin-sub">Review user applications, approve 1-month verified badges, or reject invalid requests.</p>
+          </div>
+          <div class="hero-btn-group">
+            <a href="admin.html" class="admin-link-btn">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Dashboard</span>
+            </a>
+            <button type="button" id="refreshVerifyBtn" class="admin-link-btn">
+              <i class="fa-solid fa-rotate-right"></i>
+              <span>Refresh</span>
+            </button>
+            <a href="admin-verification-history.html" class="admin-link-btn">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+              <span>History</span>
+            </a>
+          </div>
+        </section>
+
+        <section class="admin-stats-grid" aria-label="Verification Summary">
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Pending Requests</span>
+              <span class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></span>
+            </div>
+            <strong id="verifyPendingCount" class="stat-num">0</strong>
+            <span class="stat-hint">Awaiting review</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Approved (1 Month)</span>
+              <span class="stat-icon"><i class="fa-solid fa-circle-check"></i></span>
+            </div>
+            <strong id="verifyApprovedCount" class="stat-num">0</strong>
+            <span class="stat-hint">Logged in verification history</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Rejected</span>
+              <span class="stat-icon"><i class="fa-solid fa-circle-xmark"></i></span>
+            </div>
+            <strong id="verifyRejectedCount" class="stat-num">0</strong>
+            <span class="stat-hint">Logged in verification history</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Badge Revenue</span>
+              <span class="stat-icon"><i class="fa-solid fa-coins"></i></span>
+            </div>
+            <strong id="verifyRevenueUsd" class="stat-num">$0.00</strong>
+            <span id="verifyRevenueBdt" class="stat-sub-bdt">0 BDT • $1 / 1 Month</span>
+            <span class="stat-hint">From approved history</span>
+          </div>
+        </section>
+        <section class="verify-toolbar" aria-label="Filter and Search Verification Requests">
+          <div class="verify-filter-group">
+            <button type="button" class="verify-filter-btn active" data-filter="all">All</button>
+            <button type="button" class="verify-filter-btn" data-filter="pending">Pending</button>
+            <button type="button" class="verify-filter-btn" data-filter="approved">Approved</button>
+            <button type="button" class="verify-filter-btn" data-filter="rejected">Rejected</button>
+          </div>
+
+          <div class="verify-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input
+              type="search"
+              id="verifySearchInput"
+              class="verify-search-input"
+              placeholder="Search name, email, category..."
+            />
+          </div>
+        </section>
+
+        <section id="verifyRequestsList" class="verify-requests-wrap" aria-live="polite">
+          <div class="verify-empty-box">Loading verification requests...</div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="admin-verification.js?v=2"></script>
+</body>
+</html>

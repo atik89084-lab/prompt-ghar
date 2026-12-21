@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Top Up Requests — Admin Wallet — Prompt Ghor</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="admin.css" />
+  <style>
+    .admin-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .admin-stat-card {
+      background:
+        radial-gradient(circle at top right, rgba(245, 176, 65, 0.1), transparent 60%),
+        linear-gradient(165deg, rgba(28, 28, 40, 0.96), rgba(16, 16, 24, 0.99));
+      border: 1px solid rgba(245, 176, 65, 0.22);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.3);
+      border-radius: 16px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .admin-stat-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(245, 176, 65, 0.45);
+    }
+
+    .stat-sub-bdt {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--gold, #f5b041);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .tr-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tr-action-link-btn {
+      background: linear-gradient(135deg, rgba(245, 176, 65, 0.12), rgba(29, 29, 41, 0.95));
+      color: var(--text-main, #fff);
+      border: 1px solid rgba(245, 176, 65, 0.36);
+      border-radius: 11px;
+      padding: 9px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+
+    .tr-action-link-btn:hover {
+      border-color: var(--gold, #f5b041);
+      color: var(--gold, #f5b041);
+      background: rgba(245, 176, 65, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .tr-panel {
+      margin-top: 14px;
+      background: linear-gradient(180deg, rgba(22, 22, 32, 0.98), rgba(14, 14, 21, 0.99));
+      border: 1px solid rgba(245, 176, 65, 0.22);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.34);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tr-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .tr-search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1;
+      max-width: 340px;
+      min-width: 220px;
+    }
+
+    .tr-search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--gold, #f5b041);
+      font-size: 0.82rem;
+      pointer-events: none;
+    }
+
+    .tr-search-input {
+      width: 100%;
+      background: rgba(15, 15, 22, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 11px;
+      padding: 9px 12px 9px 34px;
+      color: var(--text-main, #fff);
+      font-size: 0.84rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tr-search-input:focus {
+      border-color: var(--gold, #f5b041);
+      box-shadow: 0 0 0 3px rgba(245, 176, 65, 0.14);
+    }
+
+    .tr-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tr-item-card {
+      position: relative;
+      background:
+        radial-gradient(circle at top right, rgba(245, 176, 65, 0.08), transparent 52%),
+        linear-gradient(160deg, rgba(30, 30, 44, 0.96), rgba(18, 18, 27, 0.99));
+      border: 1px solid rgba(245, 176, 65, 0.24);
+      border-left: 4px solid var(--gold, #f5b041);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      border-radius: 15px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .tr-item-card:hover {
+      transform: translateY(-1px);
+      border-color: rgba(245, 176, 65, 0.45);
+    }
+
+    .tr-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tr-user-box {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .tr-avatar-link {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--bg-card, #14141c);
+      border: 2px solid rgba(245, 176, 65, 0.45);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      color: var(--gold, #f5b041);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .tr-avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .tr-user-name-link {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-main, #fff);
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .tr-user-name-link:hover {
+      color: var(--gold, #f5b041);
+      text-decoration: underline;
+    }
+
+    .tr-user-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted, #9ca3af);
+      margin-top: 2px;
+    }
+
+    .tr-status-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: rgba(245, 176, 65, 0.16);
+      border: 1px solid rgba(245, 176, 65, 0.35);
+      color: var(--gold, #f5b041);
+    }
+
+    .tr-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+      background: rgba(12, 12, 19, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 0.8rem;
+    }
+
+    .tr-meta-label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted, #9ca3af);
+      margin-bottom: 3px;
+    }
+
+    .tr-meta-val {
+      font-weight: 700;
+      color: var(--text-main, #fff);
+      word-break: break-word;
+    }
+
+    .tr-meta-val.gold {
+      color: var(--gold, #f5b041);
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .tr-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 9px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+
+    .tr-approve-btn {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #07140b;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 15px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 6px 14px rgba(34, 197, 94, 0.22);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .tr-approve-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .tr-reject-btn {
+      background: rgba(248, 113, 113, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.38);
+      border-radius: 10px;
+      padding: 8px 15px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.14s ease, transform 0.14s ease;
+    }
+
+    .tr-reject-btn:hover:not(:disabled) {
+      background: rgba(248, 113, 113, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .tr-status-msg {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #fde68a;
+      background:
+        linear-gradient(135deg, rgba(245, 176, 65, 0.14), rgba(251, 146, 60, 0.05)),
+        var(--bg-surface, #1d1d28);
+      border: 1px solid rgba(245, 176, 65, 0.36);
+      border-left: 4px solid var(--gold, #f5b041);
+      border-radius: 12px;
+      padding: 10px 13px;
+      line-height: 1.5;
+    }
+
+    .tr-status-msg:empty {
+      display: none;
+    }
+
+    .tr-status-msg.error {
+      color: #fecaca;
+      background:
+        linear-gradient(135deg, rgba(248, 113, 113, 0.15), rgba(239, 68, 68, 0.05)),
+        var(--bg-surface, #1d1d28);
+      border-color: rgba(248, 113, 113, 0.4);
+      border-left-color: #f87171;
+    }
+
+    .tr-status-msg.success {
+      color: #bbf7d0;
+      background:
+        linear-gradient(135deg, rgba(74, 222, 128, 0.15), rgba(34, 197, 94, 0.05)),
+        var(--bg-surface, #1d1d28);
+      border-color: rgba(74, 222, 128, 0.4);
+      border-left-color: #4ade80;
+    }
+
+    .tr-empty-box {
+      padding: 22px;
+      border-radius: 14px;
+      border: 1px dashed rgba(245, 176, 65, 0.25);
+      background: rgba(16, 16, 24, 0.65);
+      color: var(--text-muted, #9ca3af);
+      font-size: 0.86rem;
+      text-align: center;
+    }
+
+    .tr-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(4, 4, 8, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .tr-modal-backdrop.is-open {
+      display: flex;
+      animation: trModalFade 0.18s ease;
+    }
+
+    @keyframes trModalFade {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .tr-modal-card {
+      width: 100%;
+      max-width: 440px;
+      background:
+        radial-gradient(circle at top right, rgba(248, 113, 113, 0.12), transparent 55%),
+        linear-gradient(165deg, rgba(30, 29, 42, 0.99), rgba(15, 15, 23, 0.99));
+      border: 1px solid rgba(245, 176, 65, 0.35);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.6);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      color: var(--text-main, #fff);
+    }
+
+    .tr-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 10px;
+    }
+
+    .tr-modal-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #fca5a5;
+    }
+
+    .tr-modal-close {
+      background: var(--bg-surface, #1d1d28);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-muted, #9ca3af);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tr-modal-close:hover {
+      color: #fff;
+      border-color: var(--gold, #f5b041);
+    }
+
+    .tr-modal-desc {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-muted, #9ca3af);
+      line-height: 1.5;
+    }
+
+    .tr-modal-textarea {
+      width: 100%;
+      min-height: 86px;
+      background: rgba(12, 12, 19, 0.92);
+      border: 1px solid rgba(245, 176, 65, 0.28);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text-main, #fff);
+      font-size: 0.84rem;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    .tr-modal-textarea:focus {
+      border-color: var(--gold, #f5b041);
+      box-shadow: 0 0 0 3px rgba(245, 176, 65, 0.14);
+    }
+
+    .tr-modal-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tr-reason-chip {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-muted, #cbd5e1);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .tr-reason-chip:hover {
+      border-color: var(--gold, #f5b041);
+      color: var(--gold, #f5b041);
+    }
+
+    .tr-modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .tr-modal-cancel {
+      background: var(--bg-surface, #1d1d28);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-main, #fff);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .tr-modal-confirm {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      border: none;
+      color: #fff;
+      border-radius: 10px;
+      padding: 8px 15px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    @media (max-width: 900px) {
+      .admin-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .tr-meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 540px) {
+      .admin-stats-grid,
+      .tr-meta-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tr-search-wrap {
+        max-width: none;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-page">
+    <header class="admin-topbar">
+      <div class="admin-brand-wrap">
+        <a href="admin.html" class="admin-brand">
+          <span class="brand-badge-icon"><i class="fa-solid fa-bolt"></i></span>
+          <span>Prompt Ghor</span>
+        </a>
+        <span class="admin-role-tag"><i class="fa-solid fa-crown"></i> SUPER ADMIN</span>
+      </div>
+
+      <div class="admin-top-actions">
+        <div id="adminProfileChip" class="admin-profile-chip hidden">
+          <i class="fa-solid fa-user-shield"></i>
+          <span id="adminDisplayName">Admin</span>
+        </div>
+        <a href="index.html" class="admin-link-btn" title="Open Main Site">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          <span>View Site</span>
+        </a>
+        <button type="button" id="adminLogoutBtn" class="admin-logout-btn" title="Sign Out">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="admin-subnav" aria-label="Admin Navigation">
+      <a href="admin.html" class="admin-nav-btn">
+        <i class="fa-solid fa-gauge-high"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="post-manage.html" class="admin-nav-btn">
+        <i class="fa-solid fa-layer-group"></i>
+        <span>Post Manage</span>
+        <span id="navPostsBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="user.html" class="admin-nav-btn">
+        <i class="fa-solid fa-users-gear"></i>
+        <span>Users &amp; Roles</span>
+        <span id="navUsersBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="admin-wallet.html" class="admin-nav-btn active">
+        <i class="fa-solid fa-wallet"></i>
+        <span>Admin Wallet</span>
+        <span id="navWalletBadge" class="nav-count-pill">0</span>
+      </a>
+      <button type="button" id="refreshTopupRequestsBtn" class="admin-nav-btn refresh-btn">
+        <i class="fa-solid fa-rotate-right"></i>
+        <span>Refresh</span>
+      </button>
+    </nav>
+    <main class="admin-main">
+      <div id="adminGuardBox" class="admin-guard-box">
+        <i class="fa-solid fa-shield-halved"></i>
+        <h2>Verifying Admin Authority...</h2>
+        <p>Checking Firestore role permissions for top-up requests.</p>
+      </div>
+
+      <div id="adminContent" class="admin-content hidden">
+        <section class="admin-hero-banner">
+          <div>
+            <span class="hero-kicker">Wallet Top Up Queue</span>
+            <h1>Top Up Requests</h1>
+            <p class="admin-sub">Approved or rejected requests move automatically to Topup History.</p>
+          </div>
+          <div class="tr-header-actions">
+            <a href="admin-wallet.html" class="tr-action-link-btn">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Back to Admin Wallet</span>
+            </a>
+            <a href="admin-topup-history.html" class="tr-action-link-btn">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+              <span>Topup History</span>
+            </a>
+          </div>
+        </section>
+
+        <section class="admin-stats-grid" aria-label="Top Up Queue Summary">
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Total Request Amount</span>
+              <span class="stat-icon"><i class="fa-solid fa-coins"></i></span>
+            </div>
+            <strong id="trTotalAmountUsd" class="stat-num">$0.00</strong>
+            <span id="trTotalAmountBdt" class="stat-sub-bdt">0 BDT • $1 = 133 BDT</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Pending Requests</span>
+              <span class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></span>
+            </div>
+            <strong id="trPendingCount" class="stat-num">0</strong>
+            <span class="stat-hint">Active in queue</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">History Approved</span>
+              <span class="stat-icon"><i class="fa-solid fa-circle-check"></i></span>
+            </div>
+            <strong id="trApprovedUsd" class="stat-num">$0.00</strong>
+            <span id="trApprovedBdt" class="stat-sub-bdt">0 BDT • In history</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">History Logs</span>
+              <span class="stat-icon"><i class="fa-solid fa-clock-rotate-left"></i></span>
+            </div>
+            <strong id="trHistoryCount" class="stat-num">0</strong>
+            <span class="stat-hint">Approved &amp; rejected</span>
+          </div>
+        </section>
+
+        <section class="tr-panel" aria-label="Pending Top Up Requests">
+          <div class="tr-toolbar">
+            <span class="stat-hint">Showing pending top-up requests only</span>
+            <div class="tr-search-wrap">
+              <i class="fa-solid fa-magnifying-glass tr-search-icon"></i>
+              <input
+                type="search"
+                id="trSearchInput"
+                class="tr-search-input"
+                placeholder="Search user, TrxID, sender or method..."
+              />
+            </div>
+          </div>
+
+          <div id="trStatusMsg" class="tr-status-msg" role="status" aria-live="polite"></div>
+
+          <div id="topupRequestsList" class="tr-list">
+            <div class="tr-empty-box">Loading pending top-up requests...</div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="trRejectModal" class="tr-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="trRejectModalTitle">
+    <div class="tr-modal-card">
+      <div class="tr-modal-head">
+        <h3 id="trRejectModalTitle" class="tr-modal-title">
+          <i class="fa-solid fa-ban"></i>
+          <span>Reject Top Up Request</span>
+        </h3>
+        <button type="button" id="trRejectCloseBtn" class="tr-modal-close" aria-label="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="tr-modal-desc">
+        Enter a clear reason for rejecting this top-up request. This note will be saved and sent to the user.
+      </p>
+      <div class="tr-modal-chips" id="trRejectChips">
+        <button type="button" class="tr-reason-chip" data-reason="Invalid TrxID or payment verification failed.">Invalid TrxID</button>
+        <button type="button" class="tr-reason-chip" data-reason="Received amount does not match the requested top-up amount.">Amount mismatch</button>
+        <button type="button" class="tr-reason-chip" data-reason="Payment not received in our official wallet account.">Not received</button>
+      </div>
+      <textarea
+        id="trRejectReasonInput"
+        class="tr-modal-textarea"
+        placeholder="Enter reject reason..."
+      ></textarea>
+      <div class="tr-modal-footer">
+        <button type="button" id="trRejectCancelBtn" class="tr-modal-cancel">Cancel</button>
+        <button type="button" id="trRejectConfirmBtn" class="tr-modal-confirm">
+          <i class="fa-solid fa-xmark"></i>
+          <span>Confirm Reject</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const nativePrompt = window.prompt.bind(window);
+      const modal = document.getElementById("trRejectModal");
+      const textarea = document.getElementById("trRejectReasonInput");
+      const confirmBtn = document.getElementById("trRejectConfirmBtn");
+      const cancelBtn = document.getElementById("trRejectCancelBtn");
+      const closeBtn = document.getElementById("trRejectCloseBtn");
+      const chipsWrap = document.getElementById("trRejectChips");
+
+      let activeResolver = null;
+
+      function closeModal(resultValue) {
+        modal?.classList.remove("is-open");
+        const resolve = activeResolver;
+        activeResolver = null;
+        if (typeof resolve === "function") {
+          resolve(resultValue);
+        }
+      }
+
+      window.prompt = function (message, defaultValue = "") {
+        const msgLower = String(message || "").toLowerCase();
+        if (!msgLower.includes("reject reason") || !modal || !textarea) {
+          return nativePrompt(message, defaultValue);
+        }
+
+        if (activeResolver) {
+          closeModal(null);
+        }
+
+        textarea.value = defaultValue || "";
+        modal.classList.add("is-open");
+        setTimeout(() => {
+          textarea.focus();
+          textarea.select();
+        }, 30);
+
+        return new Promise((resolve) => {
+          activeResolver = resolve;
+        });
+      };
+
+      chipsWrap?.addEventListener("click", (e) => {
+        const chip = e.target.closest(".tr-reason-chip");
+        if (!chip || !textarea) return;
+        textarea.value = chip.dataset.reason || "";
+        textarea.focus();
+      });
+
+      confirmBtn?.addEventListener("click", () => {
+        closeModal(textarea?.value ?? "");
+      });
+
+      cancelBtn?.addEventListener("click", () => {
+        closeModal(null);
+      });
+
+      closeBtn?.addEventListener("click", () => {
+        closeModal(null);
+      });
+
+      modal?.addEventListener("click", (e) => {
+        if (e.target === modal) {
+          closeModal(null);
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal?.classList.contains("is-open")) {
+          closeModal(null);
+        }
+      });
+    })();
+  </script>
+  <script type="module" src="admin-topup-requests.js"></script>
+</body>
+</html>

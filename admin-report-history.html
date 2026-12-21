@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Report History — Prompt Ghor</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="admin.css" />
+  <style>
+    :root {
+      --hist-gold: #f5b041;
+      --hist-gold-bright: #ffd178;
+      --hist-card-grad: linear-gradient(155deg, rgba(29, 29, 43, 0.98), rgba(14, 14, 21, 0.99));
+      --hist-stat-grad: linear-gradient(160deg, rgba(35, 34, 50, 0.96), rgba(19, 19, 28, 0.99));
+    }
+
+    .history-hero {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top right, rgba(245, 176, 65, 0.2), transparent 55%),
+        var(--hist-card-grad);
+      border: 1px solid rgba(245, 176, 65, 0.36);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .history-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .history-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .history-stat-card {
+      background: var(--hist-stat-grad);
+      border: 1px solid rgba(245, 176, 65, 0.18);
+      border-left: 3px solid rgba(245, 176, 65, 0.65);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .history-toolbar {
+      margin-top: 14px;
+      background: var(--hist-card-grad);
+      border: 1px solid rgba(245, 176, 65, 0.24);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .history-toolbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .history-filter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hist-filter-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 176, 65, 0.24);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-main, #fff);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .hist-filter-btn.active {
+      background: rgba(245, 176, 65, 0.18);
+      border-color: var(--hist-gold);
+      color: var(--hist-gold-bright);
+    }
+
+    .history-toolbar-bottom {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hist-search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .hist-search-wrap i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted, #9ca3af);
+      font-size: 0.84rem;
+    }
+
+    .hist-input {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 176, 65, 0.25);
+      background: rgba(12, 12, 18, 0.85);
+      color: var(--text-main, #fff);
+      font-size: 0.84rem;
+      font-family: inherit;
+      box-sizing: border-box;
+    }
+
+    .hist-search-input {
+      width: 100%;
+      padding-left: 34px;
+    }
+
+    .hist-input:focus {
+      outline: none;
+      border-color: var(--hist-gold);
+    }
+
+    .hist-date-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hist-date-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted, #9ca3af);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hist-clear-date-btn {
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 176, 65, 0.25);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main, #fff);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .history-list-wrap {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .history-item-card {
+      background: var(--hist-card-grad);
+      border: 1px solid rgba(245, 176, 65, 0.22);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .history-item-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(245, 176, 65, 0.5);
+    }
+
+    .history-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .history-item-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main, #fff);
+    }
+
+    .history-item-meta {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--text-muted, #9ca3af);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hist-reporter-highlight {
+      color: var(--hist-gold-bright);
+      font-weight: 700;
+    }
+
+    .hist-status-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .hist-status-badge.action_taken {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.38);
+    }
+
+    .hist-status-badge.dismissed {
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+    }
+
+    .history-item-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.8rem;
+      color: var(--text-muted, #9ca3af);
+    }
+
+    .history-card-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hist-detail-btn {
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(245, 176, 65, 0.35);
+      background: rgba(245, 176, 65, 0.12);
+      color: var(--hist-gold-bright);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .hist-delete-btn {
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .hist-delete-btn:hover {
+      background: rgba(239, 68, 68, 0.28);
+      color: #fff;
+    }
+
+    .history-toast {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .history-toast.hidden {
+      display: none;
+    }
+
+    .history-toast.success {
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
+    }
+
+    .history-toast.error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .history-empty-box {
+      background: var(--hist-card-grad);
+      border: 1px solid rgba(245, 176, 65, 0.2);
+      border-radius: 16px;
+      padding: 32px 18px;
+      text-align: center;
+      color: var(--text-muted, #9ca3af);
+    }
+
+    .hist-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(4, 4, 10, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .hist-modal-backdrop.hidden {
+      display: none;
+    }
+
+    .hist-modal-panel {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--hist-card-grad);
+      border: 1px solid rgba(245, 176, 65, 0.4);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hist-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hist-modal-head h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main, #fff);
+    }
+
+    .hist-detail-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+
+    .hist-detail-row {
+      background: rgba(12, 12, 19, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hist-detail-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted, #9ca3af);
+      text-transform: uppercase;
+    }
+
+    .hist-detail-val {
+      color: var(--text-main, #fff);
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .hist-detail-val a {
+      color: var(--hist-gold-bright);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .hist-modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    @media (max-width: 900px) {
+      .history-stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-page">
+    <header class="admin-topbar">
+      <div class="admin-brand-wrap">
+        <a href="admin.html" class="admin-brand">
+          <span class="brand-badge-icon"><i class="fa-solid fa-bolt"></i></span>
+          <span>Prompt Ghor</span>
+        </a>
+        <span class="admin-role-tag"><i class="fa-solid fa-crown"></i> SUPER ADMIN</span>
+      </div>
+
+      <div class="admin-top-actions">
+        <div id="adminProfileChip" class="admin-profile-chip hidden">
+          <i class="fa-solid fa-user-shield"></i>
+          <span id="adminDisplayName">Admin</span>
+        </div>
+        <a href="index.html" class="admin-link-btn" title="Open Main Site">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          <span>View Site</span>
+        </a>
+        <button type="button" id="adminLogoutBtn" class="admin-logout-btn" title="Sign Out">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="admin-subnav" aria-label="Admin Navigation">
+      <a href="admin.html" class="admin-nav-btn">
+        <i class="fa-solid fa-gauge-high"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="post-manage.html" class="admin-nav-btn">
+        <i class="fa-solid fa-layer-group"></i>
+        <span>Post Manage</span>
+        <span id="navPostsBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="admin-reports.html" class="admin-nav-btn">
+        <i class="fa-solid fa-flag"></i>
+        <span>Reports</span>
+        <span id="navReportsBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="admin-report-history.html" class="admin-nav-btn active">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+        <span>Report History</span>
+        <span id="navHistoryBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="user.html" class="admin-nav-btn">
+        <i class="fa-solid fa-users-gear"></i>
+        <span>Users &amp; Roles</span>
+        <span id="navUsersBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="admin-wallet.html" class="admin-nav-btn">
+        <i class="fa-solid fa-wallet"></i>
+        <span>Admin Wallet</span>
+        <span id="navWalletBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="admin-star.html" class="admin-nav-btn">
+        <i class="fa-solid fa-star"></i>
+        <span>Admin Star</span>
+      </a>
+      <button type="button" id="refreshHistoryBtn" class="admin-nav-btn refresh-btn">
+        <i class="fa-solid fa-rotate-right"></i>
+        <span>Refresh</span>
+      </button>
+    </nav>
+        <main class="admin-main">
+      <div id="adminGuardBox" class="admin-guard-box">
+        <i class="fa-solid fa-shield-halved"></i>
+        <h2>Verifying Admin Authority...</h2>
+        <p>Checking admin role access for Report History.</p>
+      </div>
+
+      <div id="adminContent" class="admin-content hidden">
+        <section class="history-hero">
+          <div>
+            <span class="hero-kicker"><i class="fa-solid fa-clock-rotate-left"></i> Moderation Archive</span>
+            <h1>Report History</h1>
+            <p class="admin-sub">Click any record to view full details. Filter by date, status, or keyword.</p>
+          </div>
+          <div class="history-hero-actions">
+            <a href="admin-reports.html" class="admin-link-btn">
+              <i class="fa-solid fa-flag"></i>
+              <span>Active Reports</span>
+            </a>
+            <a href="admin.html" class="admin-link-btn">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Dashboard</span>
+            </a>
+          </div>
+        </section>
+
+        <section class="history-stats-grid" aria-label="History Summary">
+          <div class="history-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Total Archived</span>
+              <span class="stat-icon"><i class="fa-solid fa-box-archive"></i></span>
+            </div>
+            <strong id="totalHistoryStat" class="stat-num">0</strong>
+            <span class="stat-hint">All processed reports</span>
+          </div>
+
+          <div class="history-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Posts Deleted</span>
+              <span class="stat-icon"><i class="fa-solid fa-trash-can"></i></span>
+            </div>
+            <strong id="deletedHistoryStat" class="stat-num">0</strong>
+            <span class="stat-hint">Removed &amp; notified</span>
+          </div>
+
+          <div class="history-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Dismissed</span>
+              <span class="stat-icon"><i class="fa-solid fa-circle-check"></i></span>
+            </div>
+            <strong id="dismissedHistoryStat" class="stat-num">0</strong>
+            <span class="stat-hint">Archived without deletion</span>
+          </div>
+        </section>
+
+        <section class="history-toolbar" aria-label="Filter and Search History">
+          <div class="history-toolbar-top">
+            <div class="history-filter-tabs" id="historyFilterTabs">
+              <button type="button" class="hist-filter-btn active" data-filter="all">All</button>
+              <button type="button" class="hist-filter-btn" data-filter="action_taken">Posts Deleted</button>
+              <button type="button" class="hist-filter-btn" data-filter="dismissed">Dismissed</button>
+            </div>
+
+            <div class="hist-date-group">
+              <label for="historyDateFilter" class="hist-date-label">
+                <i class="fa-regular fa-calendar"></i>
+                <span>Action Date:</span>
+              </label>
+              <input type="date" id="historyDateFilter" class="hist-input" />
+              <button type="button" id="clearHistoryDateBtn" class="hist-clear-date-btn">Clear Date</button>
+            </div>
+          </div>
+
+          <div class="history-toolbar-bottom">
+            <div class="hist-search-wrap">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input
+                type="text"
+                id="historySearchInput"
+                class="hist-input hist-search-input"
+                placeholder="Search reporter name, post title, postId, reason, note..."
+              />
+            </div>
+          </div>
+        </section>
+
+        <div id="historyToast" class="history-toast hidden" role="alert"></div>
+
+        <section id="historyListContainer" class="history-list-wrap" aria-label="Report History List">
+          <div class="history-empty-box">Loading report history...</div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Full Detail Modal -->
+    <div id="historyDetailModal" class="hist-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+      <div class="hist-modal-panel">
+        <div class="hist-modal-head">
+          <h2 id="detailModalTitle">Report History Details</h2>
+          <button type="button" id="closeDetailModalBtn" class="btn-icon" aria-label="Close Details">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div id="historyDetailBody" class="hist-detail-grid"></div>
+        <div class="hist-modal-foot">
+          <button type="button" id="modalDeleteHistoryBtn" class="hist-delete-btn">
+            <i class="fa-solid fa-trash-can"></i>
+            <span>Delete History Record</span>
+          </button>
+          <button type="button" id="closeDetailModalFootBtn" class="admin-link-btn">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./admin-report-history.js"></script>
+</body>
+</html>

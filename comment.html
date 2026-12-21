@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comments &amp; Prompt Details — Prompt Ghor</title>
+  <meta
+    name="description"
+    content="Read prompt details, view creator profiles, add photo comments, and join discussions on Prompt Ghor."
+  />
+  <meta name="robots" content="index, follow" />
+  <link rel="stylesheet" href="./feed.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    .nav-left-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pg-verified-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      font-size: 0.65rem;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+
+    .pg-verified-badge.gold {
+      background: linear-gradient(135deg, #ffd178, #f5b041);
+      color: #121218;
+      box-shadow: 0 0 10px rgba(245, 176, 65, 0.45);
+    }
+
+    .comments-panel {
+      background: #0d0d12;
+      border: 1px solid rgba(245, 176, 65, 0.22);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .comment-form-v2 {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #14141c;
+      border: 1px solid rgba(245, 176, 65, 0.28);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .comment-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    #commentInput {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 11px;
+      background: #09090d !important;
+      color: #f5f5f7 !important;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.92rem;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    #commentInput::placeholder {
+      color: #9ca3af;
+    }
+
+    #commentInput:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(245, 176, 65, 0.18);
+    }
+
+    #commentSubmitBtn {
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .comment-media-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .comment-photo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: #1c1c26;
+      border: 1px solid rgba(245, 176, 65, 0.35);
+      color: var(--gold);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .comment-photo-btn:hover {
+      background: rgba(245, 176, 65, 0.14);
+      border-color: var(--gold);
+    }
+
+    .comment-photo-name {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    .comment-photo-preview-box {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 12px;
+      background: #09090d;
+      border: 1px solid rgba(245, 176, 65, 0.3);
+      max-width: fit-content;
+    }
+
+    .comment-photo-preview-box img {
+      max-width: 180px;
+      max-height: 130px;
+      border-radius: 8px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .comments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .comment-item {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 13px 14px;
+      border-radius: 13px;
+      background: #13131a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      min-width: 0;
+    }
+
+    .comment-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .comment-author-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .comment-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--gold-soft);
+      border: 1px solid rgba(245, 176, 65, 0.45);
+      color: var(--gold);
+      font-size: 0.88rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      text-decoration: none;
+    }
+
+    .comment-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .comment-head-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .comment-author-link {
+      text-decoration: none;
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 0.9rem;
+      line-height: 1.25;
+      word-break: break-word;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .comment-author-link:hover {
+      text-decoration: underline;
+    }
+
+    .comment-time-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .comment-text {
+      margin: 0;
+      padding-left: 46px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--text-main);
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .comment-attach-img {
+      margin-left: 46px;
+      max-width: min(280px, calc(100% - 46px));
+      border-radius: 10px;
+      border: 1px solid rgba(245, 176, 65, 0.25);
+      display: block;
+    }
+
+    .comment-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-left: 46px;
+      margin-top: 2px;
+    }
+
+    .c-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #1c1c26;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .c-mini-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .c-mini-btn.danger:hover {
+      border-color: #ef4444;
+      color: #f87171;
+    }
+
+    .comment-edit-box {
+      padding-left: 46px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .comment-edit-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: #09090d;
+      color: var(--text-main);
+      border: 1px solid rgba(245, 176, 65, 0.4);
+      font-size: 0.88rem;
+    }
+
+    .comment-edit-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .zoomable-photo {
+      cursor: zoom-in;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .zoomable-photo:hover {
+      border-color: var(--gold);
+      transform: scale(1.006);
+    }
+
+    .comment-lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(5, 5, 9, 0.92);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .comment-lightbox-box {
+      position: relative;
+      max-width: 94vw;
+      max-height: 88vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .comment-lightbox-box img {
+      max-width: 100%;
+      max-height: 88vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 176, 65, 0.45);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .comment-lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(22, 22, 30, 0.95);
+      border: 1px solid rgba(245, 176, 65, 0.5);
+      color: var(--text-main);
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .comment-lightbox-close:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    #headerMsgBtn,
+    #headerProfileBtn,
+    #headerBackBtn {
+      position: relative;
+      text-decoration: none;
+    }
+
+    #headerMsgBtn:hover,
+    #headerProfileBtn:hover,
+    #headerBackBtn:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    #headerProfileBtn {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #headerProfileBtn .avatar-sm {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .msg-nav-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #111115;
+      font-size: 0.66rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      border: 1.5px solid var(--bg-surface);
+    }
+
+    .post-top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .post-menu-wrap {
+      position: relative;
+    }
+
+    .post-three-dot-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .post-three-dot-btn:hover {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
+    .post-three-dot-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 4px);
+      min-width: 175px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      z-index: 45;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .post-three-dot-menu.hidden {
+      display: none;
+    }
+
+    .more-menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .more-menu-item:hover {
+      background: var(--bg-surface);
+      color: var(--gold);
+    }
+
+    .more-menu-item.danger {
+      color: #f87171;
+    }
+
+    .more-menu-item i {
+      width: 16px;
+      text-align: center;
+      color: var(--gold);
+    }
+
+    .more-menu-item.danger i {
+      color: #f87171;
+    }
+
+    .delete-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 105;
+      background: rgba(5, 5, 9, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .delete-modal-backdrop.hidden {
+      display: none;
+    }
+
+    .delete-modal-card {
+      width: 100%;
+      max-width: 365px;
+      background: var(--bg-card);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      border-radius: 18px;
+      padding: 22px 20px 20px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .delete-modal-icon-ring {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(248, 113, 113, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #f87171;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    .delete-modal-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .delete-modal-desc {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .delete-modal-post-tag {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .delete-modal-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .delete-btn-cancel {
+      padding: 10px 14px;
+      border-radius: 11px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .delete-btn-confirm {
+      padding: 10px 14px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    @media (max-width: 520px) {
+      .comments-panel {
+        padding: 12px;
+      }
+
+      .comment-text,
+      .comment-actions-row,
+      .comment-edit-box {
+        padding-left: 0;
+      }
+
+      .comment-attach-img {
+        margin-left: 0;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="fb-shell">
+    <header class="top-nav">
+      <div class="nav-left nav-left-group">
+        <button type="button" id="headerBackBtn" class="btn-icon" title="Back" aria-label="Go Back">
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <a href="index.html" class="brand">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Prompt Ghor</span>
+        </a>
+      </div>
+
+      <nav class="center-tabs" aria-label="Primary Navigation">
+        <a href="index.html" class="tab-btn" title="Home Feed">
+          <i class="fa-solid fa-house"></i>
+          <span>Feed</span>
+        </a>
+        <a href="saved.html" class="tab-btn" title="Saved Prompts">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="create.html" class="tab-btn plus-tab" title="Create Prompt">
+          <i class="fa-solid fa-plus"></i>
+          <span>Post</span>
+        </a>
+        <a href="notifications.html" class="tab-btn" title="Notifications">
+          <i class="fa-regular fa-bell"></i>
+          <span>Alerts</span>
+        </a>
+        <a href="profile.html" class="tab-btn" title="My Profile">
+          <i class="fa-regular fa-user"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <div class="nav-right" style="display:flex;align-items:center;gap:8px;">
+        <a href="messages.html" id="headerMsgBtn" class="btn-icon" title="Messages" aria-label="Messages">
+          <i class="fa-regular fa-comment-dots"></i>
+        </a>
+        <a href="profile.html" id="headerProfileBtn" class="btn-icon" title="My Profile" aria-label="My Profile" style="display:inline-flex;align-items:center;justify-content:center;">
+          <img id="headerAvatar" src="" alt="User avatar" class="avatar-sm hidden" />
+          <i class="fa-regular fa-user" id="headerProfileFallbackIcon"></i>
+        </a>
+      </div>
+    </header>
+    <main class="main-stream">
+      <section id="postDetailBox"></section>
+
+      <section class="comments-panel">
+        <div class="comments-head">
+          <h2>Comments</h2>
+          <span id="commentTotalBadge" class="stream-count">0 comments</span>
+        </div>
+
+        <form id="commentForm" class="comment-form-v2">
+          <div class="comment-input-row">
+            <input
+              id="commentInput"
+              type="text"
+              placeholder="Write a comment..."
+              autocomplete="off"
+            />
+            <button type="submit" id="commentSubmitBtn" class="btn-gold">Send</button>
+          </div>
+
+          <div class="comment-media-row">
+            <label for="commentPhotoInput" class="comment-photo-btn">
+              <i class="fa-regular fa-image"></i>
+              <span>Add Photo</span>
+            </label>
+            <input id="commentPhotoInput" type="file" accept="image/*" class="hidden" />
+            <span id="commentPhotoName" class="comment-photo-name"></span>
+          </div>
+
+          <div id="commentPhotoPreviewBox" class="comment-photo-preview-box hidden">
+            <img id="commentPhotoPreview" src="" alt="Selected comment photo" />
+            <button type="button" id="removeCommentPhotoBtn" class="btn-icon" title="Remove photo" aria-label="Remove photo">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </form>
+
+        <div id="commentStatus" class="form-status"></div>
+        <div id="commentsList" class="comments-list"></div>
+      </section>
+    </main>
+
+    <div id="commentImageLightbox" class="comment-lightbox-backdrop hidden" role="dialog" aria-label="Full size photo">
+      <button type="button" id="closeCommentLightboxBtn" class="comment-lightbox-close" aria-label="Close photo">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="comment-lightbox-box">
+        <img id="commentLightboxFullImg" src="" alt="Full size photo" />
+      </div>
+    </div>
+
+    <div id="commentDeleteConfirmModal" class="delete-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="commentDeleteModalTitle">
+      <div class="delete-modal-card">
+        <div class="delete-modal-icon-ring">
+          <i class="fa-regular fa-trash-can"></i>
+        </div>
+        <h3 id="commentDeleteModalTitle" class="delete-modal-title">Delete Comment?</h3>
+        <p class="delete-modal-desc">This item will be permanently removed and cannot be undone.</p>
+        <div id="commentDeleteModalTag" class="delete-modal-post-tag hidden"></div>
+        <div class="delete-modal-actions">
+          <button type="button" id="cancelCommentDeleteBtn" class="delete-btn-cancel">Cancel</button>
+          <button type="button" id="confirmCommentDeleteBtn" class="delete-btn-confirm">
+            <i class="fa-solid fa-trash"></i>
+            <span>Delete</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <a href="index.html" class="bnav-btn">
+        <i class="fa-solid fa-house"></i>
+        <span>Feed</span>
+      </a>
+      <a href="saved.html" class="bnav-btn">
+        <i class="fa-regular fa-bookmark"></i>
+        <span>Saved</span>
+      </a>
+      <a href="create.html" class="bnav-btn plus-bnav" title="Create Prompt">
+        <span class="plus-circle"><i class="fa-solid fa-plus"></i></span>
+        <span>Post</span>
+      </a>
+      <a href="notifications.html" class="bnav-btn" title="Notifications">
+        <i class="fa-regular fa-bell"></i>
+        <span>Alerts</span>
+      </a>
+      <a href="profile.html" class="bnav-btn">
+        <i class="fa-regular fa-user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+    <script>
+    (function () {
+      const backBtn = document.getElementById("headerBackBtn");
+      backBtn?.addEventListener("click", () => {
+        if (window.history.length > 1) {
+          window.history.back();
+        } else {
+          window.location.href = "index.html";
+        }
+      });
+
+      const delModal = document.getElementById("commentDeleteConfirmModal");
+      const delTag = document.getElementById("commentDeleteModalTag");
+      const cancelDelBtn = document.getElementById("cancelCommentDeleteBtn");
+      const confirmDelBtn = document.getElementById("confirmCommentDeleteBtn");
+      let pendingDeleteFn = null;
+
+      function closeDelModal() {
+        delModal?.classList.add("hidden");
+        pendingDeleteFn = null;
+        if (delTag) {
+          delTag.textContent = "";
+          delTag.classList.add("hidden");
+        }
+      }
+
+      window.__openCommentDeleteModal = function (labelText, onConfirm) {
+        pendingDeleteFn = typeof onConfirm === "function" ? onConfirm : null;
+        if (delTag) {
+          const clean = String(labelText || "").trim();
+          if (clean) {
+            delTag.textContent = clean;
+            delTag.classList.remove("hidden");
+          } else {
+            delTag.textContent = "";
+            delTag.classList.add("hidden");
+          }
+        }
+        delModal?.classList.remove("hidden");
+      };
+
+      cancelDelBtn?.addEventListener("click", closeDelModal);
+      delModal?.addEventListener("click", (e) => {
+        if (e.target === delModal) closeDelModal();
+      });
+      confirmDelBtn?.addEventListener("click", async () => {
+        const fn = pendingDeleteFn;
+        closeDelModal();
+        if (fn) await fn();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && delModal && !delModal.classList.contains("hidden")) {
+          closeDelModal();
+        }
+      });
+
+      window.__hasGoldVerifiedTick = function (userData) {
+        const d = userData && typeof userData === "object" ? userData : {};
+        const rawType = String(
+          d.badgeColor ||
+            d.tickColor ||
+            d.verifiedColor ||
+            d.verificationColor ||
+            d.badgeType ||
+            d.verificationType ||
+            d.verifiedType ||
+            ""
+        )
+          .trim()
+          .toLowerCase();
+
+        const verifStatus = String(d.verificationStatus || d.verifiedStatus || "")
+          .trim()
+          .toLowerCase();
+
+        return (
+          d.verified === true ||
+          d.isVerified === true ||
+          d.badgeVerified === true ||
+          d.hasVerifiedBadge === true ||
+          d.verifiedBadge === true ||
+          d.goldVerified === true ||
+          d.isGoldVerified === true ||
+          verifStatus === "approved" ||
+          verifStatus === "verified" ||
+          verifStatus === "active" ||
+          rawType === "gold" ||
+          rawType === "yellow" ||
+          rawType === "amber"
+        );
+      };
+
+      window.__renderGoldTickBadgeHTML = function (isVerified) {
+        if (!isVerified) return "";
+        return '<span class="pg-verified-badge gold" title="Verified Account" aria-label="Verified Account"><i class="fa-solid fa-check"></i></span>';
+      };
+    })();
+  </script>
+  <script type="module">
+    import { watchAuth } from "./auth.js";
+    import { db } from "./firebase-config.js";
+    import { doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const avatarEl = document.getElementById("headerAvatar");
+    const fallbackIcon = document.getElementById("headerProfileFallbackIcon");
+    let unsubUser = null;
+
+    function paintAvatar(photoUrl) {
+      if (!avatarEl) return;
+      if (photoUrl) {
+        avatarEl.src = photoUrl;
+        avatarEl.classList.remove("hidden");
+        fallbackIcon?.classList.add("hidden");
+      } else {
+        avatarEl.src = "";
+        avatarEl.classList.add("hidden");
+        fallbackIcon?.classList.remove("hidden");
+      }
+    }
+
+    watchAuth((user) => {
+      if (typeof unsubUser === "function") {
+        unsubUser();
+        unsubUser = null;
+      }
+      if (!user) {
+        paintAvatar("");
+        return;
+      }
+      paintAvatar(user.photoURL || "");
+      unsubUser = onSnapshot(doc(db, "users", user.uid), (snap) => {
+        const data = snap.exists() ? snap.data() || {} : {};
+        paintAvatar(data.photo || data.photoURL || user.photoURL || "");
+      });
+    });
+  </script>
+  <script type="module" src="./comment.js"></script>
+  <script type="module" src="./msg-badge.js"></script>
+</body>
+</html>

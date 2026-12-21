@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log In — Prompt Ghor</title>
+  <link rel="stylesheet" href="login.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+<body>
+  <div class="social-auth-shell">
+    <header class="top-bar">
+      <a href="index.html" class="brand">
+        <i class="fa-solid fa-bolt"></i>
+        <span>Prompt Ghor</span>
+      </a>
+    </header>
+
+    <main class="auth-grid">
+      <section class="platform-overview">
+        <div class="hero-copy">
+          <span class="eyebrow"><i class="fa-solid fa-users"></i> Prompt Social Platform</span>
+          <h1>Sign in to <span>Prompt Ghor</span></h1>
+          <p>
+            Prompt Ghor is a community-driven social network where creators publish AI prompts, share real outputs,
+            discuss variations, save useful prompts, and follow fellow builders across the world.
+          </p>
+        </div>
+
+        <div class="info-cards">
+          <article class="info-card">
+            <div class="info-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+            <div>
+              <h3>Publish &amp; Organize Prompts</h3>
+              <p>
+                Share structured prompts with clear titles, model tags, categories, and output examples so others can
+                test and reference them easily.
+              </p>
+            </div>
+          </article>
+
+          <article class="info-card">
+            <div class="info-icon"><i class="fa-solid fa-comments"></i></div>
+            <div>
+              <h3>Social Feed &amp; Discussions</h3>
+              <p>
+                Like posts, leave helpful comments, share prompt tweaks, bookmark favorites into your personal list, and
+                follow creators you learn from.
+              </p>
+            </div>
+          </article>
+
+          <article class="info-card">
+            <div class="info-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <div>
+              <h3>Flexible Account Access</h3>
+              <p>
+                Sign in with your Google account or use your registered email or user ID and password. If you ever forget
+                your password, you can request a reset link anytime.
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <div class="community-note">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>
+            New to Prompt Ghor? Use the Sign up here link inside the sign-in box to create a new account.
+          </span>
+        </div>
+      </section>
+
+      <aside class="form-panel">
+        <div class="auth-card">
+          <div class="card-header">
+            <h2>Log In to Your Account</h2>
+            <p>Enter your email or user ID below or continue with Google.</p>
+          </div>
+
+          <button id="googleLoginBtn" type="button" class="google-btn">
+            <i class="fa-brands fa-google"></i>
+            <span>Continue with Google</span>
+          </button>
+
+          <div class="divider"><span>or sign in with email or user ID</span></div>
+
+          <form id="loginForm" class="auth-form" novalidate>
+            <div class="field-group">
+              <label for="loginIdentifier">Email or User ID</label>
+              <div class="input-wrap">
+                <i class="fa-regular fa-user"></i>
+                <input
+                  id="loginIdentifier"
+                  name="identifier"
+                  type="text"
+                  placeholder="name@example.com or atik_rahman"
+                  autocomplete="username email"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="label-row">
+                <label for="loginPassword">Password</label>
+                <a href="forgot-password.html" class="inline-link">Forgot password?</a>
+              </div>
+              <div class="input-wrap">
+                <i class="fa-solid fa-lock"></i>
+                <input
+                  id="loginPassword"
+                  name="password"
+                  type="password"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="toggle-pass"
+                  data-target="loginPassword"
+                  aria-label="Toggle password visibility"
+                >
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <button id="emailLoginBtn" type="submit" class="primary-btn">
+              <span>Log In</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </form>
+
+          <div id="statusMsg" class="status-msg" role="status" aria-live="polite"></div>
+
+          <div class="card-footer">
+            <p>Don't have an account yet? <a href="signup.html">Sign up here</a></p>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="login.js"></script>
+</body>
+</html>

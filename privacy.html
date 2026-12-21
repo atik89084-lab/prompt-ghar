@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Prompt Ghor</title>
+  <meta
+    name="description"
+    content="Read the comprehensive Privacy Policy for Prompt Ghor, covering data collection, usage, storage, user rights, security, third-party services, and account controls."
+  />
+  <link rel="stylesheet" href="./feed.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    .nav-left-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #headerMsgBtn,
+    #headerProfileBtn {
+      position: relative;
+      text-decoration: none;
+    }
+
+    #headerMsgBtn:hover,
+    #headerProfileBtn:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    #headerProfileBtn {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #headerProfileBtn .avatar-sm {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .side-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(5, 5, 9, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+    }
+
+    .side-drawer-backdrop.hidden {
+      display: none;
+    }
+
+    .side-drawer-panel {
+      width: 285px;
+      max-width: 82vw;
+      height: 100%;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .side-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .drawer-item-btn i {
+      width: 18px;
+      text-align: center;
+      color: var(--gold);
+    }
+
+    .drawer-item-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border);
+    }
+
+    .drawer-item-btn.active-link {
+      background: rgba(245, 176, 65, 0.12);
+      border-color: rgba(245, 176, 65, 0.35);
+      color: var(--gold);
+    }
+
+    .drawer-item-btn.danger-item {
+      color: #f87171;
+    }
+
+    .drawer-item-btn.danger-item i {
+      color: #f87171;
+    }
+
+    .drawer-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+
+    .policy-hero-card,
+    .policy-section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 12px;
+      scroll-margin-top: 76px;
+    }
+
+    .policy-section-card.hidden {
+      display: none;
+    }
+
+    .policy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(245, 176, 65, 0.14);
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .policy-hero-title {
+      margin: 0 0 8px;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .policy-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .policy-section-title {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .policy-p {
+      margin: 0 0 10px;
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: var(--text-main);
+    }
+
+    .policy-p:last-child {
+      margin-bottom: 0;
+    }
+
+    .policy-muted {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      line-height: 1.6;
+      margin: 0 0 10px;
+    }
+
+    .policy-list {
+      margin: 8px 0 12px;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.87rem;
+      line-height: 1.6;
+      color: var(--text-main);
+    }
+
+    .policy-toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .policy-toc-link {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-decoration: none;
+      color: var(--text-main);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 9px;
+      transition: all 0.15s ease;
+    }
+
+    .policy-toc-link:hover,
+    .policy-toc-link.active-toc {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(245, 176, 65, 0.12);
+    }
+
+    .policy-filter-status {
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .policy-filter-status.hidden {
+      display: none;
+    }
+
+    .policy-clear-filter-btn {
+      background: rgba(245, 176, 65, 0.14);
+      border: 1px solid rgba(245, 176, 65, 0.35);
+      color: var(--gold);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .policy-empty-state {
+      margin-top: 12px;
+      padding: 20px 16px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .policy-empty-state.hidden {
+      display: none;
+    }
+
+    .policy-callout {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(245, 176, 65, 0.08);
+      border: 1px solid rgba(245, 176, 65, 0.28);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--text-main);
+    }
+
+    .policy-footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="fb-shell">
+    <!-- Top Navigation Bar -->
+    <header class="top-nav">
+      <div class="nav-left nav-left-group">
+        <button type="button" id="policyMenuBtn" class="btn-icon" title="Menu" aria-label="Open Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="index.html" class="brand">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Prompt Ghor</span>
+        </a>
+        <div class="nav-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input
+            id="policySearchInput"
+            type="search"
+            placeholder="Filter policy sections (e.g., stars, retention, delete)..."
+            aria-label="Filter privacy policy sections"
+          />
+        </div>
+      </div>
+
+      <!-- Desktop Center Nav Links -->
+      <nav class="center-tabs" aria-label="Primary Navigation">
+        <a href="index.html" class="tab-btn" title="Home Feed">
+          <i class="fa-solid fa-house"></i>
+          <span>Feed</span>
+        </a>
+        <a href="saved.html" class="tab-btn" title="Saved Prompts">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="create.html" class="tab-btn plus-tab" title="Create Prompt">
+          <i class="fa-solid fa-plus"></i>
+          <span>Post</span>
+        </a>
+        <a href="notifications.html" class="tab-btn" title="Notifications">
+          <i class="fa-regular fa-bell"></i>
+          <span>Alerts</span>
+        </a>
+        <a href="profile.html" id="topProfileTab" class="tab-btn" title="My Profile">
+          <i class="fa-regular fa-user"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <!-- Right Auth Controls -->
+      <div class="nav-right">
+        <div id="guestActions" class="auth-buttons">
+          <a href="login.html" class="btn-outline">Log In</a>
+          <a href="signup.html" class="btn-gold">Sign Up</a>
+        </div>
+
+        <div id="userActions" class="user-menu hidden">
+          <span id="headerUserName" class="user-label hidden"></span>
+          <a href="messages.html" id="headerMsgBtn" class="btn-icon" title="Messages" aria-label="Messages">
+            <i class="fa-regular fa-comment-dots"></i>
+          </a>
+          <a href="profile.html" id="headerProfileBtn" class="btn-icon" title="My Profile" aria-label="My Profile" style="display:inline-flex;align-items:center;justify-content:center;">
+            <img id="headerAvatar" src="" alt="User avatar" class="avatar-sm hidden" />
+            <i class="fa-regular fa-user" id="headerProfileFallbackIcon"></i>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Side Drawer Matching App Menu -->
+    <aside id="policySideDrawer" class="side-drawer-backdrop hidden" aria-label="Navigation Menu">
+      <div class="side-drawer-panel">
+        <div class="side-drawer-head">
+          <span class="brand">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Prompt Ghor</span>
+          </span>
+          <button type="button" id="closePolicyDrawerBtn" class="btn-icon" aria-label="Close Menu">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <a href="index.html?sort=for_you" class="drawer-item-btn">
+          <i class="fa-solid fa-fire"></i>
+          <span>For You</span>
+        </a>
+        <a href="saved.html" class="drawer-item-btn">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="star.html" class="drawer-item-btn">
+          <i class="fa-solid fa-star"></i>
+          <span>Star</span>
+        </a>
+        <a href="suggestions.html" class="drawer-item-btn">
+          <i class="fa-regular fa-lightbulb"></i>
+          <span>Suggestion</span>
+        </a>
+        <a href="settings.html" class="drawer-item-btn">
+          <i class="fa-solid fa-gear"></i>
+          <span>Setting</span>
+        </a>
+        <a href="verification.html" class="drawer-item-btn">
+          <i class="fa-solid fa-certificate"></i>
+          <span>Verification Badge</span>
+        </a>
+        <a href="personal-info.html" class="drawer-item-btn">
+          <i class="fa-regular fa-id-card"></i>
+          <span>Personal Information</span>
+        </a>
+        <a href="wallet.html" class="drawer-item-btn">
+          <i class="fa-solid fa-wallet"></i>
+          <span>Wallet</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <a href="help.html" class="drawer-item-btn">
+          <i class="fa-regular fa-circle-question"></i>
+          <span>Help &amp; Support</span>
+        </a>
+        <a href="privacy.html" class="drawer-item-btn active-link">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Privacy Policy</span>
+        </a>
+        <a href="terms.html" class="drawer-item-btn">
+          <i class="fa-regular fa-file-lines"></i>
+          <span>Terms of Service</span>
+        </a>
+        <a href="about.html" class="drawer-item-btn">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>About</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <button type="button" class="drawer-item-btn" id="drawerLogoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+        <a href="delete-account.html" class="drawer-item-btn danger-item" id="drawerDeleteAccountBtn">
+          <i class="fa-regular fa-trash-can"></i>
+          <span>Delete Account</span>
+        </a>
+      </div>
+    </aside>
+    <!-- Main Privacy Policy Content -->
+    <main class="main-stream">
+      <!-- Mobile Search / Filter Bar -->
+      <div class="mobile-search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input
+          id="mobilePolicySearchInput"
+          type="search"
+          placeholder="Filter policy sections..."
+          aria-label="Filter privacy policy sections"
+        />
+      </div>
+
+      <!-- Hero Summary Card -->
+      <section class="policy-hero-card" data-policy-topic="overview introduction scope summary">
+        <span class="policy-badge">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Legal &amp; Data Protection</span>
+        </span>
+        <h1 class="policy-hero-title">Privacy Policy</h1>
+        <div class="policy-meta-row">
+          <span><strong>Platform:</strong> Prompt Ghor</span>
+          <span><strong>Effective Date:</strong> December 20, 2026</span>
+          <span><strong>Last Updated:</strong> December 20, 2026</span>
+        </div>
+        <p class="policy-p">
+          Welcome to <strong>Prompt Ghor</strong>. Your privacy matters to us. This Privacy Policy explains clearly what information we collect, how we use and process it, when it may be shared or stored with external service providers, how we protect your data, and what controls and choices you have as a member or visitor of Prompt Ghor.
+        </p>
+        <p class="policy-muted">
+          By accessing or using Prompt Ghor—including browsing public prompts, creating an account, publishing AI prompts, sending reactions or stars, following creators, or messaging other users—you agree to the practices described in this Privacy Policy.
+        </p>
+
+        <nav class="policy-toc" aria-label="Privacy Policy Sections">
+          <a href="#sec-collect" class="policy-toc-link">1. Information We Collect</a>
+          <a href="#sec-use" class="policy-toc-link">2. How We Use Data</a>
+          <a href="#sec-public-content" class="policy-toc-link">3. Public Content &amp; Social Activity</a>
+          <a href="#sec-stars-wallet" class="policy-toc-link">4. Stars, Wallet &amp; Transactions</a>
+          <a href="#sec-cookies" class="policy-toc-link">5. Cookies &amp; Local Storage</a>
+          <a href="#sec-third-party" class="policy-toc-link">6. Third-Party Services</a>
+          <a href="#sec-security" class="policy-toc-link">7. Security &amp; Retention</a>
+          <a href="#sec-rights" class="policy-toc-link">8. Your Rights &amp; Deletion</a>
+          <a href="#sec-children-updates" class="policy-toc-link">9. Children, Changes &amp; Contact</a>
+        </nav>
+
+        <div id="policyFilterStatus" class="policy-filter-status hidden" aria-live="polite">
+          <span id="policyFilterStatusText">Showing matching sections</span>
+          <button type="button" id="policyClearFilterBtn" class="policy-clear-filter-btn">Clear Filter</button>
+        </div>
+      </section>
+
+      <!-- Section 1: Information We Collect -->
+      <section id="sec-collect" class="policy-section-card" data-policy-topic="information we collect account profile email name photo content activity technical device">
+        <h2 class="policy-section-title">
+          <i class="fa-solid fa-database"></i>
+          <span>1. Information We Collect</span>
+        </h2>
+        <p class="policy-p">
+          Depending on how you interact with Prompt Ghor, we may collect and store several categories of information:
+        </p>
+        <ul class="policy-list">
+          <li>
+            <strong>Account &amp; Profile Information:</strong> When you register or update your profile, we may collect your display name, email address, user identifier (UID), profile avatar/photo URL, bio or account details you voluntarily provide, and verification or personal information submitted inside dedicated account pages.
+          </li>
+          <li>
+            <strong>User-Generated Content:</strong> When you create and publish posts on Prompt Ghor, we store prompt titles, prompt text/instructions, AI model tags, accompanying notes, and any uploaded or linked images or videos.
+          </li>
+          <li>
+            <strong>Social &amp; Engagement Activity:</strong> We record actions you take on the platform, such as reactions (likes, love, fire, wow, haha), star tips/gifts sent or received, comments, saved prompts, followed/follower relationships, notifications, and messages sent through messaging features.
+          </li>
+          <li>
+            <strong>Moderation &amp; Safety Records:</strong> To keep the community safe and enforce platform rules, we may store account status flags (such as active, suspended, or banned status), moderation reasons, or reports/logs tied to policy enforcement.
+          </li>
+          <li>
+            <strong>Technical &amp; Usage Information:</strong> When you use a web browser or mobile/web wrapper, standard technical signals—such as browser type, operating system, viewport/device characteristics, referral URLs, and error/diagnostic logs—may be processed to deliver pages properly and troubleshoot issues.
+          </li>
+        </ul>
+      </section>
+
+      <!-- Section 2: How We Use Information -->
+      <section id="sec-use" class="policy-section-card" data-policy-topic="how we use information personalization recommendations feed suggestions notifications safety">
+        <h2 class="policy-section-title">
+          <i class="fa-solid fa-gears"></i>
+          <span>2. How We Use Your Information</span>
+        </h2>
+        <p class="policy-p">
+          We use collected information to operate, maintain, personalize, and improve Prompt Ghor in the following ways:
+        </p>
+        <ul class="policy-list">
+          <li>
+            <strong>Core Platform Functionality:</strong> Authenticating your account, loading your profile, saving bookmarked prompts, displaying posts and comments, and enabling real-time updates across the platform.
+          </li>
+          <li>
+            <strong>Feed &amp; Discovery Personalization:</strong> Ranking, filtering, and recommending prompts and creators (such as in Suggestions or discovery feeds) based on engagement signals, freshness, search queries, and follow relationships while excluding accounts or items you already follow or own where applicable.
+          </li>
+          <li>
+            <strong>Notifications &amp; Communication:</strong> Delivering alerts when another user reacts to your post, sends a star, follows you, comments, or interacts with your activity, as well as responding to support inquiries.
+          </li>
+          <li>
+            <strong>Trust, Safety &amp; Abuse Prevention:</strong> Detecting spam, unauthorized access, automated abuse, fraud, or policy violations, and enforcing account restrictions when necessary.
+          </li>
+          <li>
+            <strong>Performance Optimization &amp; Improvement:</strong> Diagnosing bugs, improving load speeds, refining UI responsiveness, and developing new features based on how users interact with tools.
+          </li>
+        </ul>
+      </section>
+
+      <!-- Section 3: Public Content & Social Activity -->
+      <section id="sec-public-content" class="policy-section-card" data-policy-topic="public content profile reactions stars comments followers visibility">
+        <h2 class="policy-section-title">
+          <i class="fa-solid fa-eye"></i>
+          <span>3. Public Content &amp; Social Visibility</span>
+        </h2>
+        <p class="policy-p">
+          Prompt Ghor is designed as a social prompt-sharing and creator discovery platform. Certain details are visible to other users by design:
+        </p>
+        <ul class="policy-list">
+          <li>
+            <strong>Creator Profile &amp; Prompts:</strong> Your display name, profile photo, published prompts, images/videos, and prompt metadata are generally visible to visitors and members viewing your posts or profile.
+          </li>
+          <li>
+            <strong>Reactions &amp; Star Activity:</strong> Aggregated reaction counts and star totals appear on posts, and users viewing reaction or star details on a post may see the names and avatars of members who reacted or sent stars.
+          </li>
+          <li>
+            <strong>Follow &amp; Social Connections:</strong> Following someone or receiving followers updates social counts and may influence feed or suggestion relevance.
+          </li>
+        </ul>
+        <div class="policy-callout">
+          <strong>Tip:</strong> Avoid placing private personal information—such as home addresses, phone numbers, passwords, financial account numbers, or confidential API keys—inside public prompts, titles, notes, or comments.
+        </div>
+      </section>
+
+      <!-- Section 4: Stars, Wallet & Transactions -->
+      <section id="sec-stars-wallet" class="policy-section-card" data-policy-topic="stars wallet balance transactions virtual currency gifting">
+        <h2 class="policy-section-title">
+          <i class="fa-solid fa-star"></i>
+          <span>4. Stars, Wallet &amp; Transaction Records</span>
+        </h2>
+        <p class="policy-p">
+          Where Prompt Ghor provides star balances, star gifting/sending on posts, or creator wallet tracking:
+        </p>
+        <ul class="policy-list">
+          <li>
+            <strong>Balance &amp; Transfer Tracking:</strong> We maintain records of star balances, star transfers between users/posts, and associated wallet/earning counters so balances stay accurate and consistent.
+          </li>
+          <li>
+            <strong>Integrity &amp; Anti-Fraud Controls:</strong> Transaction updates may be processed through atomic/transactional checks and server/database rules to prevent double-spending, tampering, or invalid transfers.
+          </li>
+          <li>
+            <strong>External Payment &amp; Billing Channels:</strong> If external payment methods, virtual cards, or third-party payment gateways are used to acquire credits or process payouts, those transactions are also subject to the respective payment provider's terms and privacy practices.
+          </li>
+        </ul>
+      </section>
+
+      <!-- Section 5: Cookies, Local Storage & Device Data -->
+      <section id="sec-cookies" class="policy-section-card" data-policy-topic="cookies local storage session audio cache browser">
+        <h2 class="policy-section-title">
+          <i class="fa-solid fa-cookie-bite"></i>
+          <span>5. Cookies, Local Storage &amp; Browser Data</span>
+        </h2>
+        <p class="policy-p">
+          Prompt Ghor and its underlying web technologies may use browser storage mechanisms—such as <strong>localStorage</strong>, <strong>sessionStorage</strong>, and cookies—to support essential operations:
+        </p>
+        <ul class="policy-list">
+          <li>
+            <strong>Session &amp; Authentication State:</strong> Keeping you signed in across page reloads and navigation between views.
+          </li>
+          <li>
+            <strong>Interface &amp; Media Preferences:</strong> Preserving UI states, cached non-sensitive data, or client-side preferences so pages load smoothly.
+          </li>
+        </ul>
+        <p class="policy-muted">
+          You can clear cookies or site storage at any time through your browser settings, though doing so may sign you out or reset local preferences.
+        </p>
+      </section>
+            <!-- Section 6: Third-Party Services -->
+      <section id="sec-third-party" class="policy-section-card" data-policy-topic="third party services firebase hosting media cdn fonts icons">
+        <h2 class="policy-section-title">
+          <i class="fa-solid fa-cloud"></i>
+          <span>6. Third-Party Services &amp; Infrastructure</span>
+        </h2>
+        <p class="policy-p">
+          To run reliably and efficiently, Prompt Ghor may rely on third-party infrastructure and external services:
+        </p>
+        <ul class="policy-list">
+          <li>
+            <strong>Cloud Database &amp; Authentication:</strong> Backend authentication, real-time database/Firestore collections, and security rules may be powered by third-party cloud services (such as Firebase).
+          </li>
+          <li>
+            <strong>External Media &amp; Static Assets:</strong> Images, videos, icon fonts (such as Font Awesome), or scripts hosted on external CDNs or media hosts may receive standard network requests (such as IP address and User-Agent) when your browser fetches those resources.
+          </li>
+          <li>
+            <strong>External Links:</strong> Posts, profiles, or help pages may link to external websites or tools. We are not responsible for the privacy practices or content of third-party websites.
+          </li>
+        </ul>
+      </section>
+
+      <!-- Section 7: Data Security & Retention -->
+      <section id="sec-security" class="policy-section-card" data-policy-topic="data security retention protection encryption access control 90 days three months">
+        <h2 class="policy-section-title">
+          <i class="fa-solid fa-lock"></i>
+          <span>7. Data Security &amp; Retention</span>
+        </h2>
+        <p class="policy-p">
+          We take reasonable technical and organizational measures to protect user data against unauthorized access, alteration, disclosure, or destruction, including access controls and account authentication.
+        </p>
+        <ul class="policy-list">
+          <li>
+            <strong>Retention Period &amp; 90-Day Window:</strong> We retain account and content data for as long as your account remains active or as needed to provide services, resolve disputes, prevent abuse, and meet legal or operational obligations. Specific activity or history logs may be subject to a maximum retention window of <strong>03 months (90 days)</strong>.
+          </li>
+          <li>
+            <strong>No Absolute Guarantee:</strong> While we work to safeguard your information, no internet transmission or electronic storage system is 100% secure against every possible threat.
+          </li>
+        </ul>
+      </section>
+
+      <!-- Section 8: Your Rights, Choices & Account Deletion -->
+      <section id="sec-rights" class="policy-section-card" data-policy-topic="user rights choices access update edit delete account privacy">
+        <h2 class="policy-section-title">
+          <i class="fa-solid fa-user-check"></i>
+          <span>8. Your Rights, Choices &amp; Account Deletion</span>
+        </h2>
+        <p class="policy-p">
+          You have important controls over your account and personal information on Prompt Ghor:
+        </p>
+        <ul class="policy-list">
+          <li>
+            <strong>Access &amp; Profile Updates:</strong> You can view and update your profile details, saved prompts, and account preferences through your profile and settings pages.
+          </li>
+          <li>
+            <strong>Content Management:</strong> You can manage prompts, reactions, follows, and saved items associated with your account.
+          </li>
+          <li>
+            <strong>Account Deletion:</strong> You may request or initiate account deletion via the <strong>Delete Account</strong> option in the menu or by contacting support. Please note that deleting an account may permanently remove profile access and associated data, except where retention is required for safety, fraud prevention, or legal compliance.
+          </li>
+        </ul>
+      </section>
+
+      <!-- Section 9: Children's Privacy, Policy Updates & Contact -->
+      <section id="sec-children-updates" class="policy-section-card" data-policy-topic="children privacy updates changes contact support">
+        <h2 class="policy-section-title">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>9. Children's Privacy, Policy Updates &amp; Contact</span>
+        </h2>
+        <ul class="policy-list">
+          <li>
+            <strong>Children's Privacy:</strong> Prompt Ghor is not intended for children under the minimum age required by applicable law to consent to online data processing without parental/guardian involvement. If you believe a child has provided personal data inappropriately, please contact us so we can address it promptly.
+          </li>
+          <li>
+            <strong>Changes to This Privacy Policy:</strong> We may update this Privacy Policy from time to time to reflect new features, technical changes, or legal requirements. When we do, we will update the "Last Updated" date at the top of this page. Continued use of Prompt Ghor after updates take effect means you accept the revised policy.
+          </li>
+          <li>
+            <strong>Contact Us:</strong> If you have questions, privacy requests, or concerns regarding this Privacy Policy or your Prompt Ghor account, please reach out through our <strong>Help &amp; Support</strong> page or official support channel.
+          </li>
+        </ul>
+
+        <div class="policy-footer-actions">
+          <a href="help.html" class="btn-gold" style="text-decoration:none;">
+            <i class="fa-regular fa-circle-question"></i>
+            <span>Help &amp; Support</span>
+          </a>
+          <a href="terms.html" class="btn-outline" style="text-decoration:none;">
+            <i class="fa-regular fa-file-lines"></i>
+            <span>Terms of Service</span>
+          </a>
+          <a href="about.html" class="btn-outline" style="text-decoration:none;">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>About Prompt Ghor</span>
+          </a>
+        </div>
+      </section>
+
+      <div id="policyEmptyState" class="policy-empty-state hidden">
+        No privacy policy sections match your search query. Try another keyword or click Clear Filter.
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <a href="index.html" class="bnav-btn">
+        <i class="fa-solid fa-house"></i>
+        <span>Feed</span>
+      </a>
+      <a href="saved.html" class="bnav-btn">
+        <i class="fa-regular fa-bookmark"></i>
+        <span>Saved</span>
+      </a>
+      <a href="create.html" class="bnav-btn plus-bnav" title="Create Prompt">
+        <span class="plus-circle"><i class="fa-solid fa-plus"></i></span>
+        <span>Post</span>
+      </a>
+      <a href="notifications.html" class="bnav-btn" title="Notifications">
+        <i class="fa-regular fa-bell"></i>
+        <span>Alerts</span>
+      </a>
+      <a href="profile.html" id="bottomProfileTab" class="bnav-btn">
+        <i class="fa-regular fa-user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const menuBtn = document.getElementById("policyMenuBtn");
+      const drawer = document.getElementById("policySideDrawer");
+      const closeDrawerBtn = document.getElementById("closePolicyDrawerBtn");
+
+      function openDrawer() {
+        drawer?.classList.remove("hidden");
+      }
+
+      function closeDrawer() {
+        drawer?.classList.add("hidden");
+      }
+
+      menuBtn?.addEventListener("click", openDrawer);
+      closeDrawerBtn?.addEventListener("click", closeDrawer);
+      drawer?.addEventListener("click", (e) => {
+        if (e.target === drawer) closeDrawer();
+      });
+
+      const desktopSearch = document.getElementById("policySearchInput");
+      const mobileSearch = document.getElementById("mobilePolicySearchInput");
+      const sections = Array.from(document.querySelectorAll(".policy-section-card"));
+      const filterStatus = document.getElementById("policyFilterStatus");
+      const filterStatusText = document.getElementById("policyFilterStatusText");
+      const clearFilterBtn = document.getElementById("policyClearFilterBtn");
+      const emptyState = document.getElementById("policyEmptyState");
+      const tocLinks = Array.from(document.querySelectorAll(".policy-toc-link"));
+
+      function filterPolicySections(rawQuery) {
+        const q = String(rawQuery || "").trim().toLowerCase();
+        if (desktopSearch && desktopSearch.value !== rawQuery) desktopSearch.value = rawQuery;
+        if (mobileSearch && mobileSearch.value !== rawQuery) mobileSearch.value = rawQuery;
+
+        let matchCount = 0;
+
+        sections.forEach((sec) => {
+          if (!q) {
+            sec.classList.remove("hidden");
+            matchCount += 1;
+            return;
+          }
+          const haystack = `${sec.dataset.policyTopic || ""} ${sec.textContent || ""}`.toLowerCase();
+          const isMatch = haystack.includes(q);
+          sec.classList.toggle("hidden", !isMatch);
+          if (isMatch) matchCount += 1;
+        });
+
+        if (filterStatus) {
+          if (!q) {
+            filterStatus.classList.add("hidden");
+          } else {
+            filterStatus.classList.remove("hidden");
+            if (filterStatusText) {
+              filterStatusText.textContent = `Found ${matchCount} of ${sections.length} sections for "${rawQuery.trim()}"`;
+            }
+          }
+        }
+
+        emptyState?.classList.toggle("hidden", matchCount > 0);
+      }
+
+      desktopSearch?.addEventListener("input", (e) => filterPolicySections(e.target.value));
+      mobileSearch?.addEventListener("input", (e) => filterPolicySections(e.target.value));
+      clearFilterBtn?.addEventListener("click", () => filterPolicySections(""));
+
+      function syncActiveToc() {
+        const scrollPos = window.scrollY + 130;
+        let currentId = "";
+
+        sections.forEach((sec) => {
+          if (sec.classList.contains("hidden")) return;
+          if (sec.offsetTop <= scrollPos) {
+            currentId = sec.id;
+          }
+        });
+
+        tocLinks.forEach((link) => {
+          const hrefId = (link.getAttribute("href") || "").replace("#", "");
+          link.classList.toggle("active-toc", Boolean(currentId) && hrefId === currentId);
+        });
+      }
+
+      window.addEventListener("scroll", syncActiveToc, { passive: true });
+      syncActiveToc();
+    })();
+  </script>
+  <script type="module" src="./privacy.js"></script>
+  <script type="module" src="./msg-badge.js"></script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up — Prompt Ghor</title>
+  <link rel="stylesheet" href="login.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+<body>
+  <div class="social-auth-shell">
+    <header class="top-bar">
+      <a href="index.html" class="brand">
+        <i class="fa-solid fa-bolt"></i>
+        <span>Prompt Ghor</span>
+      </a>
+    </header>
+
+    <main class="auth-grid">
+      <section class="platform-overview">
+        <div class="hero-copy">
+          <span class="eyebrow"><i class="fa-solid fa-user-plus"></i> Join Prompt Ghor</span>
+          <h1>Create Your <span>Prompt Ghor</span> Account</h1>
+          <p>
+            Join a global community of AI creators, prompt engineers, developers, and artists. Build your creator
+            profile, publish structured prompts, and engage with posts from around the world.
+          </p>
+        </div>
+
+        <div class="info-cards">
+          <article class="info-card">
+            <div class="info-icon"><i class="fa-solid fa-id-badge"></i></div>
+            <div>
+              <h3>Your Creator Identity</h3>
+              <p>
+                Set up your display name, unique user ID, and profile so other members can recognize your prompts,
+                replies, and shared workflows across the feed.
+              </p>
+            </div>
+          </article>
+
+          <article class="info-card">
+            <div class="info-icon"><i class="fa-solid fa-bookmark"></i></div>
+            <div>
+              <h3>Personal Prompt Collection</h3>
+              <p>
+                Bookmark prompts you find useful, keep track of posts you like, and return to your saved library
+                whenever you need inspiration.
+              </p>
+            </div>
+          </article>
+
+          <article class="info-card">
+            <div class="info-icon"><i class="fa-solid fa-key"></i></div>
+            <div>
+              <h3>Google or Email Registration</h3>
+              <p>
+                Register quickly with your Google account or sign up using your full name, user ID, email address, and
+                a secure password of at least 6 characters.
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <div class="community-note">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>
+            Already have an account? Use the Log in here link inside the registration card to sign in with your
+            existing credentials.
+          </span>
+        </div>
+      </section>
+
+      <aside class="form-panel">
+        <div class="auth-card">
+          <div class="card-header">
+            <h2>Create Account</h2>
+            <p>Fill in your details below or continue with Google.</p>
+          </div>
+
+          <button id="googleSignupBtn" type="button" class="google-btn">
+            <i class="fa-brands fa-google"></i>
+            <span>Continue with Google</span>
+          </button>
+
+          <div class="divider"><span>or sign up with email</span></div>
+
+          <form id="signupForm" class="auth-form" novalidate>
+            <div class="field-group">
+              <label for="signupName">Full Name</label>
+              <div class="input-wrap">
+                <i class="fa-regular fa-user"></i>
+                <input
+                  id="signupName"
+                  name="name"
+                  type="text"
+                  placeholder="Enter your full name"
+                  autocomplete="name"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="signupUsername">User ID (Username)</label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-at"></i>
+                <input
+                  id="signupUsername"
+                  name="username"
+                  type="text"
+                  placeholder="e.g. atik_rahman"
+                  autocomplete="username"
+                  pattern="[a-zA-Z0-9_]{3,24}"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="signupEmail">Email Address</label>
+              <div class="input-wrap">
+                <i class="fa-regular fa-envelope"></i>
+                <input
+                  id="signupEmail"
+                  name="email"
+                  type="email"
+                  placeholder="name@example.com"
+                  autocomplete="email"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="signupPassword">Password</label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-lock"></i>
+                <input
+                  id="signupPassword"
+                  name="password"
+                  type="password"
+                  placeholder="Create a password (min. 6 characters)"
+                  autocomplete="new-password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="toggle-pass"
+                  data-target="signupPassword"
+                  aria-label="Toggle password visibility"
+                >
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="confirmPassword">Confirm Password</label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-shield-check"></i>
+                <input
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  type="password"
+                  placeholder="Re-enter your password"
+                  autocomplete="new-password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="toggle-pass"
+                  data-target="confirmPassword"
+                  aria-label="Toggle confirm password visibility"
+                >
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <button id="emailSignupBtn" type="submit" class="primary-btn">
+              <span>Create Account</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </form>
+
+          <div id="statusMsg" class="status-msg" role="status" aria-live="polite"></div>
+
+          <div class="card-footer">
+            <p>Already have an account? <a href="login.html">Log in here</a></p>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="signup.js"></script>
+</body>
+</html>

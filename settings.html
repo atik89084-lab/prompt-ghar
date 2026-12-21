@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — Prompt Ghor</title>
+  <link rel="stylesheet" href="./feed.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    .nav-left-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #headerMsgBtn,
+    #headerProfileBtn {
+      position: relative;
+      text-decoration: none;
+    }
+
+    #headerMsgBtn:hover,
+    #headerProfileBtn:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    #headerProfileBtn {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #headerProfileBtn .avatar-sm {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .side-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(5, 5, 9, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+    }
+
+    .side-drawer-backdrop.hidden {
+      display: none;
+    }
+
+    .side-drawer-panel {
+      width: 285px;
+      max-width: 82vw;
+      height: 100%;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .side-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .drawer-item-btn i {
+      width: 18px;
+      text-align: center;
+      color: var(--gold);
+    }
+
+    .drawer-item-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border);
+    }
+
+    .drawer-item-btn.active-drawer {
+      background: var(--gold-soft);
+      border-color: rgba(245, 176, 65, 0.35);
+      color: var(--gold);
+    }
+
+    .drawer-item-btn.danger-item {
+      color: #f87171;
+    }
+
+    .drawer-item-btn.danger-item i {
+      color: #f87171;
+    }
+
+    .drawer-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+
+    .settings-shell {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 12px 92px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .settings-hero-card {
+      background: linear-gradient(145deg, rgba(28, 28, 38, 0.96), rgba(17, 17, 24, 0.98));
+      border: 1px solid rgba(245, 176, 65, 0.34);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .settings-kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .settings-title {
+      margin: 4px 0 0;
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .settings-sub {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .settings-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .settings-card-head {
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .settings-card-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .settings-card-title i {
+      color: var(--gold);
+    }
+
+    .setting-row {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .setting-row-info {
+      min-width: 0;
+      flex: 1 1 220px;
+    }
+
+    .setting-row-label {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .setting-row-desc {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .setting-select {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .setting-select:focus {
+      border-color: var(--gold);
+    }
+
+    .setting-switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .setting-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .setting-slider {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      transition: 0.2s ease;
+    }
+
+    .setting-slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #fff;
+      transition: 0.2s ease;
+    }
+
+    .setting-switch input:checked + .setting-slider {
+      background: rgba(245, 176, 65, 0.28);
+      border-color: var(--gold);
+    }
+
+    .setting-switch input:checked + .setting-slider::before {
+      transform: translateX(20px);
+      background: var(--gold);
+    }
+
+    .setting-action-btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .setting-action-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .settings-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .settings-status-msg {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .settings-status-msg.success {
+      color: #4ade80;
+    }
+
+    .settings-status-msg.error {
+      color: #f87171;
+    }
+
+    @keyframes resetPopIn {
+      0% {
+        opacity: 0;
+        transform: translateY(16px) scale(0.92);
+      }
+      70% {
+        opacity: 1;
+        transform: translateY(-3px) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes pulseRing {
+      0% {
+        box-shadow: 0 0 0 0 rgba(245, 176, 65, 0.55);
+      }
+      70% {
+        box-shadow: 0 0 0 16px rgba(245, 176, 65, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(245, 176, 65, 0);
+      }
+    }
+
+    .reset-popup-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(5, 5, 10, 0.78);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .reset-popup-backdrop.hidden {
+      display: none;
+    }
+
+    .reset-popup-card {
+      width: 100%;
+      max-width: 370px;
+      background: linear-gradient(160deg, #1c1c28, #12121a);
+      border: 1px solid rgba(245, 176, 65, 0.45);
+      border-radius: 18px;
+      padding: 22px 18px;
+      text-align: center;
+      animation: resetPopIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .reset-popup-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: rgba(245, 176, 65, 0.16);
+      border: 1px solid rgba(245, 176, 65, 0.5);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      animation: pulseRing 1.6s infinite;
+    }
+
+    .reset-popup-icon.is-error {
+      background: rgba(248, 113, 113, 0.16);
+      border-color: rgba(248, 113, 113, 0.5);
+      color: #f87171;
+      animation: none;
+    }
+
+    .reset-popup-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .reset-popup-text {
+      margin: 8px 0 16px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .reset-popup-close-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--gold);
+      color: #111118;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+  <div class="fb-shell">
+    <header class="top-nav">
+      <div class="nav-left nav-left-group">
+        <button type="button" id="settingsMenuBtn" class="btn-icon" title="Menu" aria-label="Open Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="index.html" class="brand">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Prompt Ghor</span>
+        </a>
+      </div>
+
+      <nav class="center-tabs" aria-label="Primary Navigation">
+        <a href="index.html" class="tab-btn" title="Home Feed">
+          <i class="fa-solid fa-house"></i>
+          <span>Feed</span>
+        </a>
+        <a href="saved.html" class="tab-btn" title="Saved Prompts">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="create.html" class="tab-btn plus-tab" title="Create Prompt">
+          <i class="fa-solid fa-plus"></i>
+          <span>Post</span>
+        </a>
+        <a href="notifications.html" class="tab-btn" title="Notifications">
+          <i class="fa-regular fa-bell"></i>
+          <span>Alerts</span>
+        </a>
+        <a href="profile.html" id="topProfileTab" class="tab-btn" title="My Profile">
+          <i class="fa-regular fa-user"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <div class="nav-right">
+        <div id="guestActions" class="auth-buttons hidden">
+          <a href="login.html" class="btn-outline">Log In</a>
+          <a href="signup.html" class="btn-gold">Sign Up</a>
+        </div>
+
+        <div id="userActions" class="user-menu hidden">
+          <span id="headerUserName" class="user-label hidden"></span>
+          <a href="messages.html" id="headerMsgBtn" class="btn-icon" title="Messages" aria-label="Messages">
+            <i class="fa-regular fa-comment-dots"></i>
+          </a>
+          <a href="profile.html" id="headerProfileBtn" class="btn-icon" title="My Profile" aria-label="My Profile" style="display:inline-flex;align-items:center;justify-content:center;">
+            <img id="headerAvatar" src="" alt="User avatar" class="avatar-sm hidden" />
+            <i class="fa-regular fa-user" id="headerProfileFallbackIcon"></i>
+          </a>
+          <button id="logoutBtn" type="button" class="btn-icon hidden" title="Log Out" aria-label="Log Out">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <aside id="settingsSideDrawer" class="side-drawer-backdrop hidden" aria-label="Settings Menu">
+      <div class="side-drawer-panel">
+        <div class="side-drawer-head">
+          <span class="brand">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Prompt Ghor</span>
+          </span>
+          <button type="button" id="closeSettingsDrawerBtn" class="btn-icon" aria-label="Close Menu">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <a href="index.html?sort=for_you" class="drawer-item-btn">
+          <i class="fa-solid fa-fire"></i>
+          <span>For You</span>
+        </a>
+        <a href="saved.html" class="drawer-item-btn">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="star.html" class="drawer-item-btn">
+          <i class="fa-solid fa-star"></i>
+          <span>Star</span>
+        </a>
+        <a href="suggestions.html" class="drawer-item-btn">
+          <i class="fa-regular fa-lightbulb"></i>
+          <span>Suggestion</span>
+        </a>
+        <a href="settings.html" class="drawer-item-btn active-drawer">
+          <i class="fa-solid fa-gear"></i>
+          <span>Setting</span>
+        </a>
+        <a href="verification.html" class="drawer-item-btn">
+          <i class="fa-solid fa-certificate"></i>
+          <span>Verification Badge</span>
+        </a>
+        <a href="personal-info.html" class="drawer-item-btn">
+          <i class="fa-regular fa-id-card"></i>
+          <span>Personal Information</span>
+        </a>
+        <a href="wallet.html" class="drawer-item-btn">
+          <i class="fa-solid fa-wallet"></i>
+          <span>Wallet</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <a href="help.html" class="drawer-item-btn">
+          <i class="fa-regular fa-circle-question"></i>
+          <span>Help &amp; Support</span>
+        </a>
+        <a href="privacy.html" class="drawer-item-btn">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Privacy Policy</span>
+        </a>
+        <a href="terms.html" class="drawer-item-btn">
+          <i class="fa-regular fa-file-lines"></i>
+          <span>Terms of Service</span>
+        </a>
+        <a href="about.html" class="drawer-item-btn">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>About</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <button type="button" class="drawer-item-btn" id="drawerLogoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+        <a href="delete-account.html" class="drawer-item-btn danger-item" id="drawerDeleteAccountBtn">
+          <i class="fa-regular fa-trash-can"></i>
+          <span>Delete Account</span>
+        </a>
+      </div>
+    </aside>
+    <main class="settings-shell">
+      <section class="settings-hero-card">
+        <span class="settings-kicker">Workspace &amp; Behavior</span>
+        <h1 class="settings-title">Settings</h1>
+        <p id="settingsAccountSub" class="settings-sub">Customize prompt feed behavior, quick actions, and security options.</p>
+      </section>
+
+      <section class="settings-card" aria-label="Account Security">
+        <div class="settings-card-head">
+          <h2 class="settings-card-title">
+            <i class="fa-solid fa-key"></i>
+            <span>Account Security</span>
+          </h2>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row-info">
+            <div class="setting-row-label">Password Reset Link</div>
+            <div id="resetEmailHint" class="setting-row-desc">Send a password reset link to your email with popup confirmation.</div>
+          </div>
+          <button type="button" id="sendResetLinkBtn" class="setting-action-btn">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Send Reset Link</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="settings-card" aria-label="Prompt Feed Behavior">
+        <div class="settings-card-head">
+          <h2 class="settings-card-title">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>Prompt Feed Behavior</span>
+          </h2>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row-info">
+            <div class="setting-row-label">Default Feed Order</div>
+            <div class="setting-row-desc">Choose how prompts are ordered when opening the feed.</div>
+          </div>
+          <select id="prefFeedOrder" class="setting-select">
+            <option value="latest">Latest First</option>
+            <option value="trending">Most Starred</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row-info">
+            <div class="setting-row-label">Instant Prompt Copy</div>
+            <div class="setting-row-desc">Copy prompt text immediately when tapping copy action.</div>
+          </div>
+          <label class="setting-switch">
+            <input type="checkbox" id="prefInstantCopy" checked />
+            <span class="setting-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row-info">
+            <div class="setting-row-label">Hide Bookmark Badge on Feed</div>
+            <div class="setting-row-desc">Keep prompt cards clean by hiding saved status tags.</div>
+          </div>
+          <label class="setting-switch">
+            <input type="checkbox" id="prefHideBookmarkTag" />
+            <span class="setting-slider"></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="settings-card" aria-label="Quick Star & Interaction Defaults">
+        <div class="settings-card-head">
+          <h2 class="settings-card-title">
+            <i class="fa-solid fa-sliders"></i>
+            <span>Quick Defaults &amp; Reset</span>
+          </h2>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row-info">
+            <div class="setting-row-label">Default Quick Gift Stars</div>
+            <div class="setting-row-desc">Pre-selected star pack when gifting prompts.</div>
+          </div>
+          <select id="prefQuickGiftStars" class="setting-select">
+            <option value="10">10 Stars</option>
+            <option value="50">50 Stars</option>
+            <option value="100">100 Stars</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row-info">
+            <div class="setting-row-label">Restore Default Settings</div>
+            <div class="setting-row-desc">Reset all options above back to recommended defaults.</div>
+          </div>
+          <button type="button" id="restoreDefaultsBtn" class="setting-action-btn">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>Restore Defaults</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="settings-footer-bar">
+        <span id="settingsStatusMsg" class="settings-status-msg" role="status" aria-live="polite"></span>
+        <button type="button" id="saveSettingsBtn" class="btn-gold">
+          <i class="fa-solid fa-check"></i>
+          <span>Save Settings</span>
+        </button>
+      </div>
+    </main>
+
+    <div id="resetPopupModal" class="reset-popup-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="resetPopupTitle">
+      <div class="reset-popup-card">
+        <div id="resetPopupIcon" class="reset-popup-icon">
+          <i id="resetPopupIconEl" class="fa-solid fa-envelope-circle-check"></i>
+        </div>
+        <h3 id="resetPopupTitle" class="reset-popup-title">Reset Link Sent</h3>
+        <p id="resetPopupText" class="reset-popup-text">Check your inbox or spam folder to reset your password.</p>
+        <button type="button" id="closeResetPopupBtn" class="reset-popup-close-btn">Got It</button>
+      </div>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <a href="index.html" class="bnav-btn">
+        <i class="fa-solid fa-house"></i>
+        <span>Feed</span>
+      </a>
+      <a href="saved.html" class="bnav-btn">
+        <i class="fa-regular fa-bookmark"></i>
+        <span>Saved</span>
+      </a>
+      <a href="create.html" class="bnav-btn plus-bnav" title="Post Prompt">
+        <span class="plus-circle"><i class="fa-solid fa-plus"></i></span>
+        <span>Post</span>
+      </a>
+      <a href="notifications.html" class="bnav-btn">
+        <i class="fa-regular fa-bell"></i>
+        <span>Alerts</span>
+      </a>
+      <a href="profile.html" id="bottomProfileTab" class="bnav-btn">
+        <i class="fa-regular fa-user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const menuBtn = document.getElementById("settingsMenuBtn");
+      const drawer = document.getElementById("settingsSideDrawer");
+      const closeBtn = document.getElementById("closeSettingsDrawerBtn");
+
+      menuBtn?.addEventListener("click", () => drawer?.classList.remove("hidden"));
+      closeBtn?.addEventListener("click", () => drawer?.classList.add("hidden"));
+      drawer?.addEventListener("click", (e) => {
+        if (e.target === drawer) drawer.classList.add("hidden");
+      });
+    })();
+  </script>
+  <script type="module" src="./settings.js"></script>
+  <script type="module" src="./msg-badge.js"></script>
+</body>
+</html>

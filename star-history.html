@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Star History — Prompt Ghor</title>
+  <link rel="stylesheet" href="./feed.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    .nav-left-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #headerMsgBtn,
+    #headerProfileBtn {
+      position: relative;
+      text-decoration: none;
+    }
+
+    #headerMsgBtn:hover,
+    #headerProfileBtn:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    #headerProfileBtn {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #headerProfileBtn .avatar-sm {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .side-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(5, 5, 9, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+    }
+
+    .side-drawer-backdrop.hidden {
+      display: none;
+    }
+
+    .side-drawer-panel {
+      width: 285px;
+      max-width: 82vw;
+      height: 100%;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .side-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .drawer-item-btn i {
+      width: 18px;
+      text-align: center;
+      color: var(--gold);
+    }
+
+    .drawer-item-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border);
+    }
+
+    .drawer-item-btn.active-drawer {
+      background: var(--gold-soft);
+      border-color: rgba(245, 176, 65, 0.35);
+      color: var(--gold);
+    }
+
+    .drawer-item-btn.danger-item {
+      color: #f87171;
+    }
+
+    .drawer-item-btn.danger-item i {
+      color: #f87171;
+    }
+
+    .drawer-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+
+    .history-shell {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 12px 92px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .history-summary-card {
+      background: linear-gradient(145deg, rgba(28, 28, 38, 0.96), rgba(17, 17, 24, 0.98));
+      border: 1px solid rgba(245, 176, 65, 0.34);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .history-balance-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .history-balance-value {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1.2;
+      margin-top: 4px;
+    }
+
+    .history-balance-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .history-mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .history-flow-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .history-mini-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .history-mini-box.held-box {
+      border-color: rgba(245, 176, 65, 0.32);
+    }
+
+    .history-mini-box.deducted-box {
+      border-color: rgba(248, 113, 113, 0.3);
+    }
+
+    .history-mini-box.refunded-box {
+      border-color: rgba(74, 222, 128, 0.32);
+    }
+
+    .history-mini-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .history-mini-val {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .history-mini-val.gold {
+      color: var(--gold);
+    }
+
+    .history-mini-val.held {
+      color: var(--gold);
+    }
+
+    .history-mini-val.deducted {
+      color: #f87171;
+    }
+
+    .history-mini-val.refunded {
+      color: #4ade80;
+    }
+
+    .history-mini-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .history-retention-note {
+      background: rgba(245, 176, 65, 0.08);
+      border: 1px solid rgba(245, 176, 65, 0.28);
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      line-height: 1.4;
+    }
+
+    .history-retention-note i {
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .history-retention-note strong {
+      color: var(--text-main);
+    }
+
+    .history-list-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .history-list-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .history-list-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .history-filter-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+    }
+
+    .history-tab-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .history-filter-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .history-filter-btn:hover {
+      color: var(--text-main);
+      border-color: rgba(245, 176, 65, 0.45);
+    }
+
+    .history-filter-btn.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .history-date-range-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .history-date-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .history-date-input {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .history-clear-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .history-clear-btn:hover {
+      color: var(--text-main);
+      border-color: rgba(245, 176, 65, 0.45);
+    }
+
+    .history-items-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-row {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .history-row-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .history-type-icon {
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      border-radius: 50%;
+      background: var(--gold-soft);
+      border: 1px solid rgba(245, 176, 65, 0.35);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+    }
+
+    .history-row-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .history-row-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .history-flow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .history-flow-pill small {
+      font-size: 0.68rem;
+      opacity: 0.85;
+      font-weight: 600;
+    }
+
+    .history-flow-pill.held {
+      background: rgba(245, 176, 65, 0.14);
+      border: 1px solid rgba(245, 176, 65, 0.32);
+      color: var(--gold);
+    }
+
+    .history-flow-pill.deducted {
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      color: #fca5a5;
+    }
+
+    .history-flow-pill.refunded {
+      background: rgba(74, 222, 128, 0.12);
+      border: 1px solid rgba(74, 222, 128, 0.32);
+      color: #86efac;
+    }
+
+    .history-reject-box {
+      margin-top: 7px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      color: #fca5a5;
+      font-size: 0.78rem;
+      line-height: 1.4;
+    }
+
+    .history-reject-box strong {
+      color: #f87171;
+    }
+
+    .history-status-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: capitalize;
+    }
+
+    .history-status-pill.pending {
+      background: rgba(245, 176, 65, 0.16);
+      color: var(--gold);
+    }
+
+    .history-status-pill.approved,
+    .history-status-pill.completed {
+      background: rgba(74, 222, 128, 0.14);
+      color: #4ade80;
+    }
+
+    .history-status-pill.rejected,
+    .history-status-pill.failed {
+      background: rgba(248, 113, 113, 0.14);
+      color: #f87171;
+    }
+
+    .history-row-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .history-stars-delta {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #4ade80;
+    }
+
+    .history-bdt-cost {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    @media (max-width: 560px) {
+      .history-mini-stats,
+      .history-flow-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="fb-shell">
+    <header class="top-nav">
+      <div class="nav-left nav-left-group">
+        <button type="button" id="historyMenuBtn" class="btn-icon" title="Menu" aria-label="Open Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="index.html" class="brand">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Prompt Ghor</span>
+        </a>
+      </div>
+
+      <nav class="center-tabs" aria-label="Primary Navigation">
+        <a href="index.html" class="tab-btn" title="Home Feed">
+          <i class="fa-solid fa-house"></i>
+          <span>Feed</span>
+        </a>
+        <a href="saved.html" class="tab-btn" title="Saved Prompts">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="create.html" class="tab-btn plus-tab" title="Create Prompt">
+          <i class="fa-solid fa-plus"></i>
+          <span>Post</span>
+        </a>
+        <a href="notifications.html" class="tab-btn" title="Notifications">
+          <i class="fa-regular fa-bell"></i>
+          <span>Alerts</span>
+        </a>
+        <a href="profile.html" id="topProfileTab" class="tab-btn" title="My Profile">
+          <i class="fa-regular fa-user"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <div class="nav-right">
+        <div id="guestActions" class="auth-buttons hidden">
+          <a href="login.html" class="btn-outline">Log In</a>
+          <a href="signup.html" class="btn-gold">Sign Up</a>
+        </div>
+
+        <div id="userActions" class="user-menu hidden">
+          <span id="headerUserName" class="user-label hidden"></span>
+          <a href="messages.html" id="headerMsgBtn" class="btn-icon" title="Messages" aria-label="Messages">
+            <i class="fa-regular fa-comment-dots"></i>
+          </a>
+          <a href="profile.html" id="headerProfileBtn" class="btn-icon" title="My Profile" aria-label="My Profile" style="display:inline-flex;align-items:center;justify-content:center;">
+            <img id="headerAvatar" src="" alt="User avatar" class="avatar-sm hidden" />
+            <i class="fa-regular fa-user" id="headerProfileFallbackIcon"></i>
+          </a>
+          <button id="logoutBtn" type="button" class="btn-icon hidden" title="Log Out" aria-label="Log Out">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <aside id="historySideDrawer" class="side-drawer-backdrop hidden" aria-label="Star History Menu">
+      <div class="side-drawer-panel">
+        <div class="side-drawer-head">
+          <span class="brand">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Prompt Ghor</span>
+          </span>
+          <button type="button" id="closeHistoryDrawerBtn" class="btn-icon" aria-label="Close Menu">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <a href="index.html?sort=for_you" class="drawer-item-btn">
+          <i class="fa-solid fa-fire"></i>
+          <span>For You</span>
+        </a>
+        <a href="saved.html" class="drawer-item-btn">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="star.html" class="drawer-item-btn">
+          <i class="fa-solid fa-star"></i>
+          <span>Star</span>
+        </a>
+
+        <a href="suggestions.html" class="drawer-item-btn">
+          <i class="fa-regular fa-lightbulb"></i>
+          <span>Suggestion</span>
+        </a>
+        <a href="settings.html" class="drawer-item-btn">
+          <i class="fa-solid fa-gear"></i>
+          <span>Setting</span>
+        </a>
+        <a href="verification.html" class="drawer-item-btn">
+          <i class="fa-solid fa-certificate"></i>
+          <span>Verification Badge</span>
+        </a>
+        <a href="personal-info.html" class="drawer-item-btn">
+          <i class="fa-regular fa-id-card"></i>
+          <span>Personal Information</span>
+        </a>
+        <a href="wallet.html" class="drawer-item-btn">
+          <i class="fa-solid fa-wallet"></i>
+          <span>Wallet</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <a href="help.html" class="drawer-item-btn">
+          <i class="fa-regular fa-circle-question"></i>
+          <span>Help &amp; Support</span>
+        </a>
+        <a href="privacy.html" class="drawer-item-btn">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Privacy Policy</span>
+        </a>
+        <a href="terms.html" class="drawer-item-btn">
+          <i class="fa-regular fa-file-lines"></i>
+          <span>Terms of Service</span>
+        </a>
+        <a href="about.html" class="drawer-item-btn">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>About</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <button type="button" class="drawer-item-btn" id="drawerLogoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+        <a href="delete-account.html" class="drawer-item-btn danger-item" id="drawerDeleteAccountBtn">
+          <i class="fa-regular fa-trash-can"></i>
+          <span>Delete Account</span>
+        </a>
+      </div>
+    </aside>
+    <main class="history-shell">
+      <section class="history-summary-card">
+        <div>
+          <div class="history-balance-label">Current Star Balance</div>
+          <div id="historyStarBalance" class="history-balance-value">⭐ 0</div>
+          <div id="historySummarySub" class="history-balance-sub">Your star purchase &amp; request status log</div>
+        </div>
+        <div class="action-group">
+          <a href="star.html" class="btn-gold">
+            <i class="fa-solid fa-star"></i>
+            <span>Buy Stars</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="history-mini-stats" aria-label="Filtered Order & Star Summary">
+        <div class="history-mini-box">
+          <span class="history-mini-label">Total Orders</span>
+          <strong id="historyTotalOrders" class="history-mini-val">0</strong>
+          <span id="historyOrdersBreakdown" class="history-mini-sub">0 Approved • 0 Rejected</span>
+        </div>
+
+        <div class="history-mini-box">
+          <span class="history-mini-label">Total Stars (Approved)</span>
+          <strong id="historyTotalStarsOrdered" class="history-mini-val gold">⭐ 0</strong>
+          <span id="historyStarsApprovedSub" class="history-mini-sub">Only approved stars counted</span>
+        </div>
+
+        <div class="history-mini-box">
+          <span class="history-mini-label">Account &amp; Spent</span>
+          <strong id="historyUserLabel" class="history-mini-val">Member</strong>
+          <span id="historyTotalSpentSub" class="history-mini-sub">$0.00 • 0 BDT</span>
+        </div>
+      </section>
+
+      <section class="history-flow-stats" aria-label="Held, Deducted & Refunded Breakdown">
+        <div class="history-mini-box held-box">
+          <span class="history-mini-label">Held Balance</span>
+          <strong id="historyHeldBdt" class="history-mini-val held">$0.00</strong>
+          <span id="historyHeldUsd" class="history-mini-sub">0 BDT • Pending review</span>
+        </div>
+
+        <div class="history-mini-box deducted-box">
+          <span class="history-mini-label">Deducted / Settled</span>
+          <strong id="historyDeductedBdt" class="history-mini-val deducted">$0.00</strong>
+          <span id="historyDeductedUsd" class="history-mini-sub">0 BDT • Approved orders</span>
+        </div>
+
+        <div class="history-mini-box refunded-box">
+          <span class="history-mini-label">Refunded to Wallet</span>
+          <strong id="historyRefundedBdt" class="history-mini-val refunded">$0.00</strong>
+          <span id="historyRefundedUsd" class="history-mini-sub">0 BDT • Rejected orders</span>
+        </div>
+      </section>
+
+      <div class="history-retention-note" role="note">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>
+          <strong>Data Retention Notice:</strong> There will be no data older than 03 months or 90 days (03 months / 90 days max).
+        </span>
+      </div>
+
+      <section class="history-list-card">
+        <div class="history-list-head">
+          <h1 class="history-list-title">Star Purchase &amp; Activity History</h1>
+          <span id="historyCountBadge" class="badge-muted">0 items</span>
+        </div>
+
+        <div class="history-filter-bar" aria-label="Filter Star History">
+          <div id="historyStatusTabs" class="history-tab-group">
+            <button type="button" class="history-filter-btn active" data-status="all">All</button>
+            <button type="button" class="history-filter-btn" data-status="pending">Pending</button>
+            <button type="button" class="history-filter-btn" data-status="approved">Approved</button>
+            <button type="button" class="history-filter-btn" data-status="rejected">Rejected</button>
+          </div>
+
+          <div class="history-date-range-row">
+            <label class="history-date-field" for="historyFromDate">
+              <span>From</span>
+              <input
+                type="date"
+                id="historyFromDate"
+                class="history-date-input"
+                aria-label="From Date"
+              />
+            </label>
+
+            <label class="history-date-field" for="historyToDate">
+              <span>To</span>
+              <input
+                type="date"
+                id="historyToDate"
+                class="history-date-input"
+                aria-label="To Date"
+              />
+            </label>
+
+            <button type="button" id="clearHistoryDateBtn" class="history-clear-btn">Clear Dates</button>
+          </div>
+        </div>
+
+        <div id="starHistoryList" class="history-items-wrap">
+          <div class="empty-box" style="padding:24px 12px;">
+            <p>Loading star history...</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <a href="index.html" class="bnav-btn">
+        <i class="fa-solid fa-house"></i>
+        <span>Feed</span>
+      </a>
+      <a href="saved.html" class="bnav-btn">
+        <i class="fa-regular fa-bookmark"></i>
+        <span>Saved</span>
+      </a>
+      <a href="create.html" class="bnav-btn plus-bnav" title="Post Prompt">
+        <span class="plus-circle"><i class="fa-solid fa-plus"></i></span>
+        <span>Post</span>
+      </a>
+      <a href="notifications.html" class="bnav-btn">
+        <i class="fa-regular fa-bell"></i>
+        <span>Alerts</span>
+      </a>
+      <a href="profile.html" id="bottomProfileTab" class="bnav-btn">
+        <i class="fa-regular fa-user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const menuBtn = document.getElementById("historyMenuBtn");
+      const drawer = document.getElementById("historySideDrawer");
+      const closeDrawerBtn = document.getElementById("closeHistoryDrawerBtn");
+
+      function openDrawer() {
+        drawer?.classList.remove("hidden");
+      }
+
+      function closeDrawer() {
+        drawer?.classList.add("hidden");
+      }
+
+      menuBtn?.addEventListener("click", openDrawer);
+      closeDrawerBtn?.addEventListener("click", closeDrawer);
+      drawer?.addEventListener("click", (e) => {
+        if (e.target === drawer) closeDrawer();
+      });
+
+      const statusTabs = document.getElementById("historyStatusTabs");
+      const fromDateInput = document.getElementById("historyFromDate");
+      const toDateInput = document.getElementById("historyToDate");
+      const clearDateBtn = document.getElementById("clearHistoryDateBtn");
+
+      function emitHistoryFilterChange() {
+        const activeBtn = statusTabs?.querySelector(".history-filter-btn.active");
+        const status = activeBtn?.dataset.status || "all";
+        const fromDate = fromDateInput?.value || "";
+        const toDate = toDateInput?.value || "";
+        window.dispatchEvent(
+          new CustomEvent("star-history-filter", {
+            detail: { status, fromDate, toDate }
+          })
+        );
+      }
+
+      statusTabs?.addEventListener("click", (e) => {
+        const btn = e.target.closest(".history-filter-btn");
+        if (!btn) return;
+        statusTabs.querySelectorAll(".history-filter-btn").forEach((b) => {
+          b.classList.remove("active");
+        });
+        btn.classList.add("active");
+        emitHistoryFilterChange();
+      });
+
+      fromDateInput?.addEventListener("change", emitHistoryFilterChange);
+      toDateInput?.addEventListener("change", emitHistoryFilterChange);
+
+      clearDateBtn?.addEventListener("click", () => {
+        if (fromDateInput) fromDateInput.value = "";
+        if (toDateInput) toDateInput.value = "";
+        emitHistoryFilterChange();
+      });
+    })();
+  </script>
+  <script type="module" src="./star-history.js"></script>
+  <script type="module" src="./msg-badge.js"></script>
+</body>
+</html>

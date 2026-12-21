@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Users & Roles — Prompt Ghor Admin</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div class="admin-page">
+    <header class="admin-topbar">
+      <div class="admin-brand-wrap">
+        <a href="admin.html" class="admin-brand">
+          <span class="brand-badge-icon"><i class="fa-solid fa-bolt"></i></span>
+          <span>Prompt Ghor</span>
+        </a>
+        <span class="admin-role-tag"><i class="fa-solid fa-crown"></i> ADMIN</span>
+      </div>
+
+      <div class="admin-top-actions">
+        <a href="index.html" class="admin-link-btn" title="Open Main Site">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          <span>View Site</span>
+        </a>
+        <button type="button" id="adminLogoutBtn" class="admin-logout-btn" title="Sign Out">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="admin-subnav" aria-label="Admin Navigation">
+      <a href="admin.html" class="admin-nav-btn">
+        <i class="fa-solid fa-gauge-high"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="post-manage.html" class="admin-nav-btn">
+        <i class="fa-solid fa-layer-group"></i>
+        <span>Post Manage</span>
+      </a>
+      <a href="user.html" class="admin-nav-btn active">
+        <i class="fa-solid fa-users-gear"></i>
+        <span>Users & Roles</span>
+        <span id="userTotalBadge" class="nav-count-pill">0</span>
+      </a>
+      <button type="button" id="refreshUsersBtn" class="admin-nav-btn refresh-btn">
+        <i class="fa-solid fa-rotate-right"></i>
+        <span>Refresh</span>
+      </button>
+    </nav>
+
+    <main class="admin-main">
+      <div id="adminGuardBox" class="admin-guard-box">
+        <i class="fa-solid fa-shield-halved"></i>
+        <h2>Verifying Admin Access...</h2>
+        <p>Checking administrator permissions for user role management.</p>
+      </div>
+
+      <div id="adminContent" class="admin-content hidden">
+        <section class="user-summary-grid">
+          <div class="user-mini-card">
+            <span class="user-mini-label">Total Accounts</span>
+            <strong id="totalAccountsCount" class="user-mini-num">0</strong>
+          </div>
+          <div class="user-mini-card card-online">
+            <span class="user-mini-label">Online Now</span>
+            <strong id="onlineNowCount" class="user-mini-num">0</strong>
+          </div>
+          <div class="user-mini-card card-active">
+            <span class="user-mini-label">Active Accounts</span>
+            <strong id="activeUsersCount" class="user-mini-num">0</strong>
+          </div>
+          <div class="user-mini-card card-suspended">
+            <span class="user-mini-label">Suspended</span>
+            <strong id="suspendedUsersCount" class="user-mini-num">0</strong>
+          </div>
+          <div class="user-mini-card card-banned">
+            <span class="user-mini-label">Banned</span>
+            <strong id="bannedUsersCount" class="user-mini-num">0</strong>
+          </div>
+        </section>
+
+        <section class="admin-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Users, Roles & Moderation</h2>
+              <p class="admin-sub">Tap any user's name to view full details, open profile, change role, suspend, or ban.</p>
+            </div>
+            <div class="panel-controls">
+              <select id="userRoleFilter" class="panel-select" aria-label="Filter users">
+                <option value="all">All Accounts</option>
+                <option value="online">Online Now</option>
+                <option value="active">Active Accounts</option>
+                <option value="admin">Admins</option>
+                <option value="user">Regular Users</option>
+                <option value="suspended">Suspended</option>
+                <option value="banned">Banned</option>
+              </select>
+              <input
+                type="text"
+                id="userSearchInput"
+                class="panel-search"
+                placeholder="Search name, email, or UID..."
+              />
+            </div>
+          </div>
+
+          <div id="adminUsersContainer" class="panel-list">
+            <p class="panel-empty">Loading users...</p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- User Full Details & Moderation Modal -->
+  <div id="userDetailModal" class="admin-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalUserName">
+    <div class="admin-modal-card">
+      <div class="admin-modal-head">
+        <div class="modal-user-identity">
+          <div id="modalAvatarWrap" class="modal-avatar-wrap"></div>
+          <div>
+            <h3 id="modalUserName">User Details</h3>
+            <p id="modalUserEmail" class="modal-sub-text">email@example.com</p>
+          </div>
+        </div>
+        <button type="button" id="closeUserModalBtn" class="modal-close-btn" aria-label="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="modal-badges-row" id="modalBadgesRow"></div>
+
+      <div class="modal-info-grid" id="modalInfoGrid"></div>
+
+      <div id="modalActionReasonBox" class="modal-reason-box hidden"></div>
+
+      <div class="modal-actions-grid" id="modalActionsGrid"></div>
+    </div>
+  </div>
+
+  <script type="module" src="user.js"></script>
+</body>
+</html>

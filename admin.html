@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — Prompt Ghor</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="admin.css" />
+  <style>
+    :root {
+      --dash-gold: #f5b041;
+      --dash-gold-bright: #ffd178;
+      --dash-card-grad: linear-gradient(155deg, rgba(29, 29, 43, 0.98), rgba(14, 14, 21, 0.99));
+      --dash-stat-grad: linear-gradient(160deg, rgba(35, 34, 50, 0.96), rgba(19, 19, 28, 0.99));
+    }
+
+    .admin-hero-banner {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top right, rgba(245, 176, 65, 0.2), transparent 55%),
+        var(--dash-card-grad);
+      border: 1px solid rgba(245, 176, 65, 0.36);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      border-radius: 18px;
+      padding: 18px 20px;
+    }
+
+    .admin-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .admin-stat-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--dash-stat-grad);
+      border: 1px solid rgba(245, 176, 65, 0.18);
+      border-left: 3px solid rgba(245, 176, 65, 0.65);
+      border-radius: 16px;
+      padding: 15px 16px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .admin-stat-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(245, 176, 65, 0.45);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.36), 0 0 18px rgba(245, 176, 65, 0.09);
+    }
+
+    .stat-sub-bdt {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--dash-gold-bright);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .admin-quick-strip {
+      margin-top: 14px;
+      background: var(--dash-card-grad);
+      border: 1px solid rgba(245, 176, 65, 0.24);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.3);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .quick-strip-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-main, #fff);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quick-strip-title i {
+      color: var(--dash-gold);
+    }
+
+    .quick-strip-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .quick-pill-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 11px;
+      background: rgba(245, 176, 65, 0.07);
+      border: 1px solid rgba(245, 176, 65, 0.25);
+      color: var(--text-main, #fff);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: all 0.16s ease;
+    }
+
+    .quick-pill-link:hover {
+      border-color: var(--dash-gold);
+      color: var(--dash-gold-bright);
+      background: rgba(245, 176, 65, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .quick-count-tag {
+      background: rgba(245, 176, 65, 0.18);
+      color: var(--dash-gold-bright);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    @media (max-width: 900px) {
+      .admin-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 500px) {
+      .admin-stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-page">
+    <header class="admin-topbar">
+      <div class="admin-brand-wrap">
+        <a href="admin.html" class="admin-brand">
+          <span class="brand-badge-icon"><i class="fa-solid fa-bolt"></i></span>
+          <span>Prompt Ghor</span>
+        </a>
+        <span class="admin-role-tag"><i class="fa-solid fa-crown"></i> SUPER ADMIN</span>
+      </div>
+
+      <div class="admin-top-actions">
+        <div id="adminProfileChip" class="admin-profile-chip hidden">
+          <i class="fa-solid fa-user-shield"></i>
+          <span id="adminDisplayName">Admin</span>
+        </div>
+        <a href="index.html" class="admin-link-btn" title="Open Main Site">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          <span>View Site</span>
+        </a>
+        <button type="button" id="adminLogoutBtn" class="admin-logout-btn" title="Sign Out">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="admin-subnav" aria-label="Admin Navigation">
+      <a href="admin.html" class="admin-nav-btn active">
+        <i class="fa-solid fa-gauge-high"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="post-manage.html" class="admin-nav-btn">
+        <i class="fa-solid fa-layer-group"></i>
+        <span>Post Manage</span>
+        <span id="navPostsBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="admin-reports.html" class="admin-nav-btn">
+        <i class="fa-solid fa-flag"></i>
+        <span>Reports</span>
+        <span id="navReportsBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="user.html" class="admin-nav-btn">
+        <i class="fa-solid fa-users-gear"></i>
+        <span>Users &amp; Roles</span>
+        <span id="navUsersBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="admin-wallet.html" class="admin-nav-btn">
+        <i class="fa-solid fa-wallet"></i>
+        <span>Admin Wallet</span>
+        <span id="navWalletBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="admin-star.html" class="admin-nav-btn">
+        <i class="fa-solid fa-star"></i>
+        <span>Admin Star</span>
+      </a>
+      <a href="admin-verification.html" class="admin-nav-btn">
+        <i class="fa-solid fa-certificate"></i>
+        <span>Verification</span>
+        <span id="navVerifyBadge" class="nav-count-pill">0</span>
+      </a>
+      <button type="button" id="refreshAdminBtn" class="admin-nav-btn refresh-btn">
+        <i class="fa-solid fa-rotate-right"></i>
+        <span>Refresh</span>
+      </button>
+    </nav>
+
+    <main class="admin-main">
+      <div id="adminGuardBox" class="admin-guard-box">
+        <i class="fa-solid fa-shield-halved"></i>
+        <h2>Verifying Admin Authority...</h2>
+        <p>Checking role permissions for Prompt Ghor control panel.</p>
+      </div>
+
+      <div id="adminContent" class="admin-content hidden">
+        <section class="admin-hero-banner">
+          <div>
+            <span class="hero-kicker"><i class="fa-solid fa-sparkles"></i> Overview &amp; Accounts</span>
+            <h1>Welcome back, <span id="heroAdminName">Admin</span></h1>
+            <p class="admin-sub">Live summary of users, daily active users, posts, top-ups, star purchases, and withdrawals.</p>
+          </div>
+        </section>
+
+        <section class="admin-stats-grid" aria-label="Platform & Order Summary">
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Total Users</span>
+              <span class="stat-icon"><i class="fa-solid fa-users"></i></span>
+            </div>
+            <strong id="totalUsersCount" class="stat-num">0</strong>
+            <span class="stat-hint">Registered accounts</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Daily Active Users</span>
+              <span class="stat-icon"><i class="fa-solid fa-user-check"></i></span>
+            </div>
+            <strong id="dailyActiveUsersCount" class="stat-num">0</strong>
+            <span class="stat-hint">Active in last 24 hours</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Total Posts</span>
+              <span class="stat-icon"><i class="fa-solid fa-file-lines"></i></span>
+            </div>
+            <strong id="totalPostsCount" class="stat-num">0</strong>
+            <span class="stat-hint">All published prompts</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Media Posts</span>
+              <span class="stat-icon"><i class="fa-solid fa-photo-film"></i></span>
+            </div>
+            <strong id="totalMediaPostsCount" class="stat-num">0</strong>
+            <span class="stat-hint">Image &amp; video prompts</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Top-up Volume</span>
+              <span class="stat-icon"><i class="fa-solid fa-coins"></i></span>
+            </div>
+            <strong id="totalOrderAmountUsd" class="stat-num">$0.00</strong>
+            <span id="totalOrderAmountBdt" class="stat-sub-bdt">0 BDT • $1 = 133 BDT</span>
+            <span class="stat-hint"><strong id="totalOrdersCount">0</strong> wallet top-up requests</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Star Purchased</span>
+              <span class="stat-icon"><i class="fa-solid fa-star"></i></span>
+            </div>
+            <strong id="totalStarPurchasedUsd" class="stat-num">$0.00</strong>
+            <span id="totalStarPurchasedBdt" class="stat-sub-bdt">0 BDT • $1 = 100 Stars</span>
+            <span class="stat-hint">Star order volume</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Total Withdraw</span>
+              <span class="stat-icon"><i class="fa-solid fa-money-bill-transfer"></i></span>
+            </div>
+            <strong id="totalWithdrawUsd" class="stat-num">$0.00</strong>
+            <span id="totalWithdrawBdt" class="stat-sub-bdt">0 BDT • Payouts</span>
+            <span class="stat-hint">Withdrawal requests</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Pending Review</span>
+              <span class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></span>
+            </div>
+            <strong id="pendingOrdersCount" class="stat-num">0</strong>
+            <span class="stat-hint">Awaiting team review</span>
+          </div>
+        </section>
+
+        <section class="admin-quick-strip" aria-label="Quick Wallet & Star Links">
+          <div class="quick-strip-title">
+            <i class="fa-solid fa-wallet"></i>
+            <span>Wallet &amp; Moderation Controls</span>
+          </div>
+          <div class="quick-strip-actions">
+            <a href="admin-verification.html" class="quick-pill-link">
+              <i class="fa-solid fa-certificate"></i>
+              <span>Verification Requests</span>
+              <span id="quickVerifyBadge" class="quick-count-tag">0</span>
+            </a>
+            <a href="admin-reports.html" class="quick-pill-link">
+              <i class="fa-solid fa-flag"></i>
+              <span>Admin Reports</span>
+              <span id="quickReportsBadge" class="quick-count-tag">0</span>
+            </a>
+            <a href="admin-star.html" class="quick-pill-link">
+              <i class="fa-solid fa-star"></i>
+              <span>Admin Star</span>
+              <span id="quickStarBadge" class="quick-count-tag">0</span>
+            </a>
+            <a href="admin-wallet.html" class="quick-pill-link">
+              <i class="fa-solid fa-sliders"></i>
+              <span>Admin Wallet</span>
+              <span id="quickTopupBadge" class="quick-count-tag">0</span>
+            </a>
+            <a href="admin-wallet.html#numbers" class="quick-pill-link">
+              <i class="fa-solid fa-hashtag"></i>
+              <span>Payment Numbers</span>
+            </a>
+            <a href="admin-wallet.html#withdraws" class="quick-pill-link">
+              <i class="fa-solid fa-arrow-up-right"></i>
+              <span>Withdraws</span>
+              <span id="quickWithdrawBadge" class="quick-count-tag">0</span>
+            </a>
+          </div>
+        </section>
+
+        <section class="admin-status-bar">
+          <div class="status-item">
+            <span class="status-dot"></span>
+            <span>Access &amp; Role Guard Active</span>
+          </div>
+          <span id="lastSyncedText" class="status-time">Synced just now</span>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Top Up Wallet — Prompt Ghor</title>
+  <link rel="stylesheet" href="./feed.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    .nav-left-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #headerMsgBtn,
+    #headerProfileBtn {
+      position: relative;
+      text-decoration: none;
+    }
+
+    #headerMsgBtn:hover,
+    #headerProfileBtn:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    #headerProfileBtn {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #headerProfileBtn .avatar-sm {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .side-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(5, 5, 9, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+    }
+
+    .side-drawer-backdrop.hidden {
+      display: none;
+    }
+
+    .side-drawer-panel {
+      width: 285px;
+      max-width: 82vw;
+      height: 100%;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .side-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .drawer-item-btn i {
+      width: 18px;
+      text-align: center;
+      color: var(--gold);
+    }
+
+    .drawer-item-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border);
+    }
+
+    .drawer-item-btn.active-drawer {
+      background: var(--gold-soft);
+      border-color: rgba(245, 176, 65, 0.35);
+      color: var(--gold);
+    }
+
+    .drawer-item-btn.danger-item {
+      color: #f87171;
+    }
+
+    .drawer-item-btn.danger-item i {
+      color: #f87171;
+    }
+
+    .drawer-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+
+    .topup-shell {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 12px 92px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topup-balance-card {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top right, rgba(245, 176, 65, 0.18), transparent 55%),
+        linear-gradient(150deg, rgba(31, 30, 44, 0.98), rgba(15, 15, 22, 0.99));
+      border: 1px solid rgba(245, 176, 65, 0.38);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .topup-balance-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .topup-balance-usd {
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1.18;
+      margin-top: 5px;
+      letter-spacing: -0.02em;
+    }
+
+    .topup-balance-bdt {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .topup-section-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(24, 24, 34, 0.97), rgba(17, 17, 25, 0.99));
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .topup-section-card.submitting-glow {
+      border-color: var(--gold);
+      animation: cardPulse 1.3s ease-in-out infinite;
+    }
+
+    @keyframes cardPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(245, 176, 65, 0.25);
+      }
+      50% {
+        box-shadow: 0 0 24px rgba(245, 176, 65, 0.22);
+      }
+    }
+
+    .topup-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .topup-section-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topup-section-title i {
+      color: var(--gold);
+    }
+
+    .send-money-box {
+      background: linear-gradient(135deg, rgba(245, 176, 65, 0.14), rgba(28, 28, 40, 0.96));
+      border: 1px solid rgba(245, 176, 65, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .send-money-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .send-money-number {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--text-main);
+      letter-spacing: 0.03em;
+      margin-top: 3px;
+    }
+
+    .send-money-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .copy-number-btn {
+      background: var(--bg-surface);
+      border: 1px solid rgba(245, 176, 65, 0.48);
+      color: var(--gold);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .copy-number-btn:hover {
+      background: var(--gold-soft);
+      transform: translateY(-1px);
+    }
+
+    .topup-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .topup-quick-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    }
+
+    .topup-quick-btn:hover {
+      border-color: rgba(245, 176, 65, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .topup-quick-btn.selected {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      box-shadow: 0 6px 16px rgba(245, 176, 65, 0.12);
+    }
+
+    .topup-quick-usd {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .topup-quick-bdt {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .topup-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .topup-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .topup-field.full-span {
+      grid-column: 1 / -1;
+    }
+
+    .topup-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .topup-input,
+    .topup-select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    .topup-input:focus,
+    .topup-select:focus {
+      border-color: var(--gold);
+    }
+
+    .topup-summary-box {
+      background: var(--bg-surface);
+      border: 1px solid rgba(245, 176, 65, 0.22);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+    }
+
+    .topup-summary-highlight {
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .order-anim-banner {
+      background: var(--bg-surface);
+      border: 1px solid rgba(245, 176, 65, 0.4);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: fadeSlideUp 0.28s ease;
+    }
+
+    .order-anim-banner.hidden {
+      display: none;
+    }
+
+    .order-anim-banner.success-anim {
+      border-color: rgba(74, 222, 128, 0.5);
+      background: rgba(74, 222, 128, 0.08);
+    }
+
+    .order-spinner-ring {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border-radius: 50%;
+      border: 3px solid rgba(245, 176, 65, 0.22);
+      border-top-color: var(--gold);
+      animation: spinRing 0.8s linear infinite;
+    }
+
+    .order-anim-banner.success-anim .order-spinner-ring {
+      border: none;
+      background: rgba(74, 222, 128, 0.18);
+      color: #4ade80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: popCheck 0.35s ease;
+    }
+
+    @keyframes spinRing {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes popCheck {
+      0% {
+        transform: scale(0.6);
+      }
+      70% {
+        transform: scale(1.12);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .order-anim-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .order-anim-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .history-nav-btn {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(245, 176, 65, 0.12), rgba(29, 29, 41, 0.96));
+      border: 1px solid rgba(245, 176, 65, 0.36);
+      border-radius: 14px;
+      padding: 14px 15px;
+      color: var(--text-main);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      box-sizing: border-box;
+      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+    }
+
+    .history-nav-btn:hover {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      transform: translateY(-1px);
+    }
+
+    .history-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .history-nav-left i {
+      color: var(--gold);
+      font-size: 0.98rem;
+    }
+
+    .topup-info-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      line-height: 1.65;
+    }
+
+    @media (max-width: 540px) {
+      .topup-quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .topup-form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="fb-shell">
+    <header class="top-nav">
+      <div class="nav-left nav-left-group">
+        <button type="button" id="topupMenuBtn" class="btn-icon" title="Menu" aria-label="Open Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="index.html" class="brand">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Prompt Ghor</span>
+        </a>
+      </div>
+
+      <nav class="center-tabs" aria-label="Primary Navigation">
+        <a href="index.html" class="tab-btn" title="Home Feed">
+          <i class="fa-solid fa-house"></i>
+          <span>Feed</span>
+        </a>
+        <a href="saved.html" class="tab-btn" title="Saved Prompts">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="create.html" class="tab-btn plus-tab" title="Create Prompt">
+          <i class="fa-solid fa-plus"></i>
+          <span>Post</span>
+        </a>
+        <a href="notifications.html" class="tab-btn" title="Notifications">
+          <i class="fa-regular fa-bell"></i>
+          <span>Alerts</span>
+        </a>
+        <a href="profile.html" id="topProfileTab" class="tab-btn" title="My Profile">
+          <i class="fa-regular fa-user"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+      <div class="nav-right">
+        <div id="guestActions" class="auth-buttons hidden">
+          <a href="login.html" class="btn-outline">Log In</a>
+          <a href="signup.html" class="btn-gold">Sign Up</a>
+        </div>
+
+        <div id="userActions" class="user-menu hidden">
+          <span id="headerUserName" class="user-label hidden"></span>
+          <a href="messages.html" id="headerMsgBtn" class="btn-icon" title="Messages" aria-label="Messages">
+            <i class="fa-regular fa-comment-dots"></i>
+          </a>
+          <a href="profile.html" id="headerProfileBtn" class="btn-icon" title="My Profile" aria-label="My Profile" style="display:inline-flex;align-items:center;justify-content:center;">
+            <img id="headerAvatar" src="" alt="User avatar" class="avatar-sm hidden" />
+            <i class="fa-regular fa-user" id="headerProfileFallbackIcon"></i>
+          </a>
+          <button id="logoutBtn" type="button" class="btn-icon hidden" title="Log Out" aria-label="Log Out">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <aside id="topupSideDrawer" class="side-drawer-backdrop hidden" aria-label="Top Up Menu">
+      <div class="side-drawer-panel">
+        <div class="side-drawer-head">
+          <span class="brand">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Prompt Ghor</span>
+          </span>
+          <button type="button" id="closeTopupDrawerBtn" class="btn-icon" aria-label="Close Menu">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <a href="index.html?sort=for_you" class="drawer-item-btn">
+          <i class="fa-solid fa-fire"></i>
+          <span>For You</span>
+        </a>
+        <a href="saved.html" class="drawer-item-btn">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="star.html" class="drawer-item-btn">
+          <i class="fa-solid fa-star"></i>
+          <span>Star</span>
+        </a>
+ 
+        <a href="suggestions.html" class="drawer-item-btn">
+          <i class="fa-regular fa-lightbulb"></i>
+          <span>Suggestion</span>
+        </a>
+        <a href="settings.html" class="drawer-item-btn">
+          <i class="fa-solid fa-gear"></i>
+          <span>Setting</span>
+        </a>
+        <a href="verification.html" class="drawer-item-btn">
+          <i class="fa-solid fa-certificate"></i>
+          <span>Verification Badge</span>
+        </a>
+        <a href="personal-info.html" class="drawer-item-btn">
+          <i class="fa-regular fa-id-card"></i>
+          <span>Personal Information</span>
+        </a>
+        <a href="wallet.html" class="drawer-item-btn active-drawer">
+          <i class="fa-solid fa-wallet"></i>
+          <span>Wallet</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <a href="help.html" class="drawer-item-btn">
+          <i class="fa-regular fa-circle-question"></i>
+          <span>Help &amp; Support</span>
+        </a>
+        <a href="privacy.html" class="drawer-item-btn">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Privacy Policy</span>
+        </a>
+        <a href="terms.html" class="drawer-item-btn">
+          <i class="fa-regular fa-file-lines"></i>
+          <span>Terms of Service</span>
+        </a>
+        <a href="about.html" class="drawer-item-btn">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>About</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <button type="button" class="drawer-item-btn" id="drawerLogoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+        <a href="delete-account.html" class="drawer-item-btn danger-item" id="drawerDeleteAccountBtn">
+          <i class="fa-regular fa-trash-can"></i>
+          <span>Delete Account</span>
+        </a>
+      </div>
+    </aside>
+
+    <main class="topup-shell">
+      <section class="topup-balance-card">
+        <div>
+          <div class="topup-balance-label">Current Wallet Balance</div>
+          <div id="topupWalletUsdDisplay" class="topup-balance-usd">$0.00</div>
+          <div id="topupWalletBdtSub" class="topup-balance-bdt">0 BDT • Rate: $1 = 133 BDT</div>
+        </div>
+        <div class="action-group">
+          <a href="wallet.html" class="btn-outline" style="text-decoration:none;">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Wallet</span>
+          </a>
+        </div>
+      </section>
+
+      <section id="topupFormCard" class="topup-section-card">
+        <div class="topup-section-head">
+          <h1 class="topup-section-title">
+            <i class="fa-solid fa-circle-plus"></i>
+            <span>Top Up Wallet</span>
+          </h1>
+          <span class="badge-muted">Admin Approved • $1 = 133 BDT</span>
+        </div>
+
+        <div class="send-money-box">
+          <div>
+            <div class="send-money-label">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span id="sendMoneyMethodTitle">Send Money to this number (bKash)</span>
+            </div>
+            <div id="sendMoneyNumberDisplay" class="send-money-number">01700000000</div>
+            <div class="send-money-hint">Send Money to this number first, then submit your Sender Account and TrxID below.</div>
+          </div>
+          <button type="button" id="copySendNumberBtn" class="copy-number-btn">
+            <i class="fa-regular fa-copy"></i>
+            <span id="copySendNumberLabel">Copy Number</span>
+          </button>
+        </div>
+
+        <div id="topupQuickGrid" class="topup-quick-grid">
+          <button type="button" class="topup-quick-btn selected" data-usd="1">
+            <span class="topup-quick-usd">$1</span>
+            <span class="topup-quick-bdt">133 BDT</span>
+          </button>
+          <button type="button" class="topup-quick-btn" data-usd="5">
+            <span class="topup-quick-usd">$5</span>
+            <span class="topup-quick-bdt">665 BDT</span>
+          </button>
+          <button type="button" class="topup-quick-btn" data-usd="10">
+            <span class="topup-quick-usd">$10</span>
+            <span class="topup-quick-bdt">1,330 BDT</span>
+          </button>
+          <button type="button" class="topup-quick-btn" data-usd="25">
+            <span class="topup-quick-usd">$25</span>
+            <span class="topup-quick-bdt">3,325 BDT</span>
+          </button>
+        </div>
+
+        <div class="topup-form-grid">
+          <div class="topup-field">
+            <label for="topupUsdInput" class="topup-label">Amount (USD)</label>
+            <input
+              type="number"
+              id="topupUsdInput"
+              class="topup-input"
+              min="1"
+              step="0.01"
+              placeholder="Enter USD amount (e.g. 5)"
+            />
+          </div>
+
+          <div class="topup-field">
+            <label for="topupMethodSelect" class="topup-label">Payment Method</label>
+            <select id="topupMethodSelect" class="topup-select">
+              <option value="bKash">bKash</option>
+            </select>
+          </div>
+
+          <div class="topup-field">
+            <label for="topupSenderInput" class="topup-label">Sender Account / Number</label>
+            <input
+              type="text"
+              id="topupSenderInput"
+              class="topup-input"
+              placeholder="01XXXXXXXXX or sender ID"
+            />
+          </div>
+
+          <div class="topup-field">
+            <label for="topupTrxInput" class="topup-label">Transaction ID (TrxID)</label>
+            <input
+              type="text"
+              id="topupTrxInput"
+              class="topup-input"
+              placeholder="Enter payment TrxID"
+            />
+          </div>
+        </div>
+
+        <div class="topup-summary-box">
+          <span id="topupQuoteUsd">Top Up: $1.00</span>
+          <span id="topupQuoteBdt" class="topup-summary-highlight">Equivalent: 133 BDT</span>
+        </div>
+
+        <div id="orderProcessAnim" class="order-anim-banner hidden" aria-live="polite">
+          <div id="orderAnimSpinner" class="order-spinner-ring"></div>
+          <div>
+            <div id="orderAnimTitle" class="order-anim-title">Processing Top Up Order...</div>
+            <div id="orderAnimSub" class="order-anim-sub">Sending your payment request to Prompt Ghor team.</div>
+          </div>
+        </div>
+
+        <div class="action-group">
+          <button type="button" id="submitTopupBtn" class="btn-gold">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span id="submitTopupBtnLabel">Submit Top Up Order</span>
+          </button>
+        </div>
+
+        <span id="topupStatusText" class="status-text" role="status" aria-live="polite"></span>
+      </section>
+
+      <section class="topup-section-card">
+        <div class="topup-section-head">
+          <h2 class="topup-section-title">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>Topup History</span>
+          </h2>
+          <span class="badge-muted">Records</span>
+        </div>
+
+        <a href="topup-history.html" id="topupHistoryBtn" class="history-nav-btn">
+          <span class="history-nav-left">
+            <i class="fa-solid fa-arrow-down-left"></i>
+            <span>View Topup History</span>
+          </span>
+          <i class="fa-solid fa-chevron-right" style="color:var(--gold);font-size:0.82rem;"></i>
+        </a>
+      </section>
+            <section class="topup-section-card">
+        <div class="topup-section-head">
+          <h2 class="topup-section-title">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>How Top Up Works</span>
+          </h2>
+        </div>
+        <ul class="topup-info-list">
+          <li>Carefully check the displayed number before sending money, then enter your Sender Account and exact TrxID ($1 = 133 BDT).</li>
+          <li>Double-check the payment number, amount, and TrxID before submitting; Prompt Ghor will not take responsibility for any mistakes made by the user.</li>
+          <li>After submitting the order, your request is sent to the Prompt Ghor team for verification, which typically takes 1 to 2 days.</li>
+          <li>Once approved by the Prompt Ghor team, your wallet balance updates and appears in Topup History.</li>
+          <li>You can check your top-up status and past records anytime in <strong>Topup History</strong>.</li>
+        </ul>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <a href="index.html" class="bnav-btn">
+        <i class="fa-solid fa-house"></i>
+        <span>Feed</span>
+      </a>
+      <a href="saved.html" class="bnav-btn">
+        <i class="fa-regular fa-bookmark"></i>
+        <span>Saved</span>
+      </a>
+      <a href="create.html" class="bnav-btn plus-bnav" title="Post Prompt">
+        <span class="plus-circle"><i class="fa-solid fa-plus"></i></span>
+        <span>Post</span>
+      </a>
+      <a href="notifications.html" class="bnav-btn">
+        <i class="fa-regular fa-bell"></i>
+        <span>Alerts</span>
+      </a>
+      <a href="profile.html" id="bottomProfileTab" class="bnav-btn">
+        <i class="fa-regular fa-user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const menuBtn = document.getElementById("topupMenuBtn");
+      const drawer = document.getElementById("topupSideDrawer");
+      const closeDrawerBtn = document.getElementById("closeTopupDrawerBtn");
+
+      function openDrawer() {
+        drawer?.classList.remove("hidden");
+      }
+
+      function closeDrawer() {
+        drawer?.classList.add("hidden");
+      }
+
+      menuBtn?.addEventListener("click", openDrawer);
+      closeDrawerBtn?.addEventListener("click", closeDrawer);
+      drawer?.addEventListener("click", (e) => {
+        if (e.target === drawer) closeDrawer();
+      });
+
+      const USD_TO_BDT = 133;
+      const quickBtns = document.querySelectorAll(".topup-quick-btn");
+      const usdInput = document.getElementById("topupUsdInput");
+      const quoteUsd = document.getElementById("topupQuoteUsd");
+      const quoteBdt = document.getElementById("topupQuoteBdt");
+      const sendMoneyNumberDisplay = document.getElementById("sendMoneyNumberDisplay");
+      const copySendNumberBtn = document.getElementById("copySendNumberBtn");
+      const copySendNumberLabel = document.getElementById("copySendNumberLabel");
+
+      let selectedUsd = 1;
+
+      copySendNumberBtn?.addEventListener("click", async () => {
+        const numText = sendMoneyNumberDisplay?.textContent?.trim() || "";
+        if (!numText) return;
+        try {
+          await navigator.clipboard.writeText(numText);
+          if (copySendNumberLabel) {
+            const prev = copySendNumberLabel.textContent;
+            copySendNumberLabel.textContent = "Copied!";
+            setTimeout(() => {
+              copySendNumberLabel.textContent = prev || "Copy Number";
+            }, 1400);
+          }
+        } catch (_) {}
+      });
+
+      function refreshQuote(val) {
+        const num = Number(val);
+        const activeUsd = Number.isFinite(num) && num > 0 ? num : selectedUsd;
+        const bdtVal = Number((activeUsd * USD_TO_BDT).toFixed(2));
+        const formattedBdt = bdtVal.toLocaleString("en-US", {
+          minimumFractionDigits: bdtVal % 1 === 0 ? 0 : 2,
+          maximumFractionDigits: 2
+        });
+
+        if (quoteUsd) {
+          quoteUsd.textContent = `Top Up: $${activeUsd.toLocaleString("en-US", {
+            minimumFractionDigits: activeUsd % 1 === 0 ? 0 : 2,
+            maximumFractionDigits: 2
+          })}`;
+        }
+        if (quoteBdt) {
+          quoteBdt.textContent = `Equivalent: ${formattedBdt} BDT`;
+        }
+      }
+
+      quickBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          quickBtns.forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          selectedUsd = Number(btn.dataset.usd) || 1;
+          if (usdInput) usdInput.value = "";
+          refreshQuote(selectedUsd);
+        });
+      });
+
+      usdInput?.addEventListener("input", () => {
+        const raw = usdInput.value.trim();
+        if (!raw) {
+          refreshQuote(selectedUsd);
+          return;
+        }
+        quickBtns.forEach((b) => b.classList.remove("selected"));
+        const parsed = Number(raw);
+        if (Number.isFinite(parsed) && parsed > 0) {
+          selectedUsd = parsed;
+        }
+        refreshQuote(parsed);
+      });
+
+      refreshQuote(selectedUsd);
+    })();
+  </script>
+  <script type="module" src="./topup.js"></script>
+  <script type="module" src="./msg-badge.js"></script>
+</body>
+</html>

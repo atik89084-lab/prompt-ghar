@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verification Badge — Prompt Ghor</title>
+  <link rel="stylesheet" href="./feed.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    .nav-left-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #headerMsgBtn,
+    #headerProfileBtn {
+      position: relative;
+      text-decoration: none;
+    }
+
+    #headerMsgBtn:hover,
+    #headerProfileBtn:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    #headerProfileBtn {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #headerProfileBtn .avatar-sm {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .side-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(5, 5, 9, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+    }
+
+    .side-drawer-backdrop.hidden {
+      display: none;
+    }
+
+    .side-drawer-panel {
+      width: 285px;
+      max-width: 82vw;
+      height: 100%;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .side-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .drawer-item-btn i {
+      width: 18px;
+      text-align: center;
+      color: var(--gold);
+    }
+
+    .drawer-item-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border);
+    }
+
+    .drawer-item-btn.active-drawer {
+      background: var(--gold-soft);
+      border-color: rgba(245, 176, 65, 0.35);
+      color: var(--gold);
+    }
+
+    .drawer-item-btn.danger-item {
+      color: #f87171;
+    }
+
+    .drawer-item-btn.danger-item i {
+      color: #f87171;
+    }
+
+    .drawer-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+
+    /* Golden / Yellow Tick Badge with Ripple Wave */
+    .pg-blue-tick {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      min-width: 17px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #fde047, #f5b041 55%, #ca8a04);
+      color: #121218;
+      box-shadow:
+        0 0 0 1.5px rgba(245, 176, 65, 0.32),
+        0 3px 10px rgba(245, 176, 65, 0.42),
+        inset 0 1px 1px rgba(255, 255, 255, 0.7);
+      vertical-align: middle;
+      z-index: 1;
+    }
+
+    .pg-blue-tick::before,
+    .pg-blue-tick::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(250, 204, 21, 0.72);
+      pointer-events: none;
+      z-index: -1;
+      animation: pgTickRippleWave 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+
+    .pg-blue-tick::after {
+      animation-delay: 1.2s;
+    }
+
+    .pg-blue-tick i {
+      font-size: 0.56rem;
+      line-height: 1;
+      font-weight: 900;
+      transform: translateY(0.3px);
+    }
+
+    .pg-blue-tick.lg {
+      width: 21px;
+      height: 21px;
+      min-width: 21px;
+      box-shadow:
+        0 0 0 2px rgba(245, 176, 65, 0.35),
+        0 4px 14px rgba(245, 176, 65, 0.5),
+        inset 0 1px 1px rgba(255, 255, 255, 0.75);
+    }
+
+    .pg-blue-tick.lg i {
+      font-size: 0.68rem;
+    }
+
+    @keyframes pgTickRippleWave {
+      0% {
+        transform: scale(1);
+        opacity: 0.85;
+      }
+      75% {
+        transform: scale(1.75);
+        opacity: 0.12;
+      }
+      100% {
+        transform: scale(1.95);
+        opacity: 0;
+      }
+    }
+
+    .verify-shell {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 12px 92px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .verify-hero-card {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top right, rgba(245, 176, 65, 0.2), transparent 55%),
+        radial-gradient(circle at bottom left, rgba(250, 204, 21, 0.12), transparent 55%),
+        linear-gradient(150deg, rgba(31, 30, 44, 0.98), rgba(15, 15, 22, 0.99));
+      border: 1px solid rgba(245, 176, 65, 0.38);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .verify-hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .verify-kicker {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .verify-title {
+      margin: 4px 0 4px;
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .verify-sub {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .verify-plan-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(245, 176, 65, 0.14);
+      border: 1px solid rgba(245, 176, 65, 0.38);
+      color: var(--gold);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .verify-status-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .verify-status-chip.unverified {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+    }
+
+    .verify-status-chip.pending {
+      background: rgba(245, 176, 65, 0.18);
+      color: var(--gold);
+      border: 1px solid rgba(245, 176, 65, 0.45);
+    }
+
+    .verify-status-chip.verified {
+      background: rgba(250, 204, 21, 0.18);
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+    }
+
+    .verify-preview-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .verify-preview-avatar {
+      width: 46px;
+      height: 46px;
+      min-width: 46px;
+      border-radius: 50%;
+      background: var(--gold-soft);
+      border: 1px solid rgba(245, 176, 65, 0.35);
+      color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      overflow: hidden;
+    }
+
+    .verify-preview-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .verify-preview-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--text-main);
+    }
+
+    .verify-preview-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .verify-section-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(24, 24, 34, 0.97), rgba(17, 17, 25, 0.99));
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .verify-section-card.submitting-glow {
+      border-color: var(--gold);
+      animation: verifyCardPulse 1.3s ease-in-out infinite;
+    }
+
+    @keyframes verifyCardPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(245, 176, 65, 0.25);
+      }
+      50% {
+        box-shadow: 0 0 24px rgba(245, 176, 65, 0.24);
+      }
+    }
+
+    .verify-anim-banner {
+      background: var(--bg-surface);
+      border: 1px solid rgba(245, 176, 65, 0.42);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: verifyFadeSlideUp 0.28s ease;
+    }
+
+    .verify-anim-banner.hidden {
+      display: none;
+    }
+
+    .verify-anim-banner.success-anim {
+      border-color: rgba(74, 222, 128, 0.5);
+      background: rgba(74, 222, 128, 0.08);
+    }
+
+    .verify-spinner-ring {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border-radius: 50%;
+      border: 3px solid rgba(245, 176, 65, 0.22);
+      border-top-color: var(--gold);
+      animation: verifySpinRing 0.8s linear infinite;
+    }
+
+    .verify-anim-banner.success-anim .verify-spinner-ring {
+      border: none;
+      background: rgba(74, 222, 128, 0.18);
+      color: #4ade80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: verifyPopCheck 0.35s ease;
+    }
+
+    @keyframes verifySpinRing {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes verifyPopCheck {
+      0% { transform: scale(0.6); }
+      70% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes verifyFadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .verify-anim-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .verify-anim-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .verify-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .verify-section-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .verify-section-title i {
+      color: var(--gold);
+    }
+
+    .verify-benefits-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .verify-benefit-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .verify-benefit-box strong {
+      display: block;
+      font-size: 0.86rem;
+      margin: 6px 0 3px;
+    }
+
+    .verify-benefit-box span {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .benefit-gold-icon {
+      color: var(--gold);
+      font-size: 1rem;
+    }
+
+    .verify-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .verify-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .verify-field.full-span {
+      grid-column: 1 / -1;
+    }
+
+    .verify-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .verify-input,
+    .verify-select,
+    .verify-textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-family: inherit;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    .verify-input:focus,
+    .verify-select:focus,
+    .verify-textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .verify-textarea {
+      min-height: 86px;
+      resize: vertical;
+    }
+
+    .verify-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .verify-history-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+    }
+
+    .verify-info-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      line-height: 1.65;
+    }
+
+    @media (max-width: 640px) {
+      .verify-benefits-grid,
+      .verify-form-grid {
+        grid-template-columns: 1fr;
+      }
+      .pg-blue-tick::before,
+      .pg-blue-tick::after {
+        animation: none;
+        opacity: 0.45;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="fb-shell">
+    <header class="top-nav">
+      <div class="nav-left nav-left-group">
+        <button type="button" id="verifyMenuBtn" class="btn-icon" title="Menu" aria-label="Open Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="index.html" class="brand">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Prompt Ghor</span>
+        </a>
+      </div>
+
+      <nav class="center-tabs" aria-label="Primary Navigation">
+        <a href="index.html" class="tab-btn" title="Home Feed">
+          <i class="fa-solid fa-house"></i>
+          <span>Feed</span>
+        </a>
+        <a href="saved.html" class="tab-btn" title="Saved Prompts">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="create.html" class="tab-btn plus-tab" title="Create Prompt">
+          <i class="fa-solid fa-plus"></i>
+          <span>Post</span>
+        </a>
+        <a href="notifications.html" class="tab-btn" title="Notifications">
+          <i class="fa-regular fa-bell"></i>
+          <span>Alerts</span>
+        </a>
+        <a href="profile.html" id="topProfileTab" class="tab-btn" title="My Profile">
+          <i class="fa-regular fa-user"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <div class="nav-right">
+        <div id="guestActions" class="auth-buttons hidden">
+          <a href="login.html" class="btn-outline">Log In</a>
+          <a href="signup.html" class="btn-gold">Sign Up</a>
+        </div>
+
+        <div id="userActions" class="user-menu hidden">
+          <span id="headerUserName" class="user-label hidden"></span>
+          <a href="messages.html" id="headerMsgBtn" class="btn-icon" title="Messages" aria-label="Messages">
+            <i class="fa-regular fa-comment-dots"></i>
+          </a>
+          <a href="profile.html" id="headerProfileBtn" class="btn-icon" title="My Profile" aria-label="My Profile" style="display:inline-flex;align-items:center;justify-content:center;">
+            <img id="headerAvatar" src="" alt="User avatar" class="avatar-sm hidden" />
+            <i class="fa-regular fa-user" id="headerProfileFallbackIcon"></i>
+          </a>
+          <button id="logoutBtn" type="button" class="btn-icon hidden" title="Log Out" aria-label="Log Out">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <aside id="verifySideDrawer" class="side-drawer-backdrop hidden" aria-label="Verification Menu">
+      <div class="side-drawer-panel">
+        <div class="side-drawer-head">
+          <span class="brand">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Prompt Ghor</span>
+          </span>
+          <button type="button" id="closeVerifyDrawerBtn" class="btn-icon" aria-label="Close Menu">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <a href="index.html?sort=for_you" class="drawer-item-btn">
+          <i class="fa-solid fa-fire"></i>
+          <span>For You</span>
+        </a>
+        <a href="saved.html" class="drawer-item-btn">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="star.html" class="drawer-item-btn">
+          <i class="fa-solid fa-star"></i>
+          <span>Star</span>
+        </a>
+        <a href="suggestions.html" class="drawer-item-btn">
+          <i class="fa-regular fa-lightbulb"></i>
+          <span>Suggestion</span>
+        </a>
+        <a href="settings.html" class="drawer-item-btn">
+          <i class="fa-solid fa-gear"></i>
+          <span>Setting</span>
+        </a>
+        <a href="verification.html" class="drawer-item-btn active-drawer">
+          <i class="fa-solid fa-certificate"></i>
+          <span>Verification Badge</span>
+        </a>
+        <a href="personal-info.html" class="drawer-item-btn">
+          <i class="fa-regular fa-id-card"></i>
+          <span>Personal Information</span>
+        </a>
+        <a href="wallet.html" class="drawer-item-btn">
+          <i class="fa-solid fa-wallet"></i>
+          <span>Wallet</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <a href="help.html" class="drawer-item-btn">
+          <i class="fa-regular fa-circle-question"></i>
+          <span>Help &amp; Support</span>
+        </a>
+        <a href="privacy.html" class="drawer-item-btn">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Privacy Policy</span>
+        </a>
+        <a href="terms.html" class="drawer-item-btn">
+          <i class="fa-regular fa-file-lines"></i>
+          <span>Terms of Service</span>
+        </a>
+        <a href="about.html" class="drawer-item-btn">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>About</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <button type="button" class="drawer-item-btn" id="drawerLogoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+        <a href="delete-account.html" class="drawer-item-btn danger-item" id="drawerDeleteAccountBtn">
+          <i class="fa-regular fa-trash-can"></i>
+          <span>Delete Account</span>
+        </a>
+      </div>
+    </aside>
+    <main class="verify-shell">
+      <section class="verify-hero-card">
+        <div class="verify-hero-top">
+          <div>
+            <span class="verify-kicker">
+              <i class="fa-solid fa-shield-check"></i> Account Authenticity
+            </span>
+            <h1 class="verify-title">
+              <span>Verified Badge</span>
+              <span class="pg-blue-tick lg" title="Gold Verified Badge" aria-label="Verified Badge">
+                <i class="fa-solid fa-check"></i>
+              </span>
+            </h1>
+            <p class="verify-sub">
+              Get a golden verified badge next to your name so members can easily recognize authentic creators and accounts.
+            </p>
+            <div class="verify-plan-strip">
+              <i class="fa-solid fa-calendar-days"></i>
+              <span>$1 Fee for 1 Month</span>
+            </div>
+          </div>
+          <span id="verifyStatusBadge" class="verify-status-chip unverified">
+            <i class="fa-regular fa-circle"></i>
+            <span>Unverified</span>
+          </span>
+        </div>
+
+        <div class="verify-preview-box">
+          <div class="verify-preview-avatar" id="verifyPreviewAvatar">
+            <span id="verifyPreviewInitial">A</span>
+          </div>
+          <div>
+            <div class="verify-preview-name">
+              <span id="verifyPreviewName">Your Display Name</span>
+              <span class="pg-blue-tick" title="Gold Verified Badge" aria-label="Verified">
+                <i class="fa-solid fa-check"></i>
+              </span>
+            </div>
+            <div id="verifyPreviewCategory" class="verify-preview-meta">
+              Prompt Creator • $1 Fee for 1 Month (133 BDT)
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="verify-section-card">
+        <div class="verify-section-head">
+          <h2 class="verify-section-title">
+            <i class="fa-solid fa-award"></i>
+            <span>Badge Benefits</span>
+          </h2>
+          <span class="badge-muted">$1 / 1 Month</span>
+        </div>
+
+        <div class="verify-benefits-grid">
+          <div class="verify-benefit-box">
+            <span class="pg-blue-tick" title="Verified Tick">
+              <i class="fa-solid fa-check"></i>
+            </span>
+            <strong>Gold Verified Tick</strong>
+            <span>Displays a golden verification badge for 1 month on your profile and activity.</span>
+          </div>
+          <div class="verify-benefit-box">
+            <i class="fa-solid fa-users benefit-gold-icon"></i>
+            <strong>Creator Trust</strong>
+            <span>Helps other users identify your genuine account quickly.</span>
+          </div>
+          <div class="verify-benefit-box">
+            <i class="fa-solid fa-lock benefit-gold-icon"></i>
+            <strong>Fake Account Safety</strong>
+            <span>Protects your identity from copycat or impersonation profiles.</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="verifyFormCard" class="verify-section-card">
+        <div class="verify-section-head">
+          <h2 class="verify-section-title">
+            <i class="fa-solid fa-file-signature"></i>
+            <span>Apply for Verification</span>
+          </h2>
+          <span class="badge-muted">$1 for 1 Month</span>
+        </div>
+
+        <form id="verificationForm" class="verify-form-grid">
+          <div class="verify-field">
+            <label for="verifyFullName" class="verify-label">Display Name</label>
+            <input
+              type="text"
+              id="verifyFullName"
+              class="verify-input"
+              placeholder="Enter your display name"
+              required
+            />
+          </div>
+
+          <div class="verify-field">
+            <label for="verifyCategory" class="verify-label">Category</label>
+            <select id="verifyCategory" class="verify-select">
+              <option value="Prompt Creator">Prompt Creator</option>
+              <option value="AI Artist & Designer">AI Artist &amp; Designer</option>
+              <option value="Educator & Writer">Educator &amp; Writer</option>
+              <option value="Brand & Agency">Brand &amp; Agency</option>
+              <option value="Public Creator">Public Creator</option>
+            </select>
+          </div>
+
+          <div class="verify-field full-span">
+            <label for="verifyProofLink" class="verify-label">Portfolio / Social / Work Link (Optional)</label>
+            <input
+              type="url"
+              id="verifyProofLink"
+              class="verify-input"
+              placeholder="https://..."
+            />
+          </div>
+
+          <div class="verify-field full-span">
+            <label for="verifyNote" class="verify-label">Why should your account be verified?</label>
+            <textarea
+              id="verifyNote"
+              class="verify-textarea"
+              placeholder="Write a brief note about your account, originality, or work..."
+              required
+            ></textarea>
+          </div>
+
+          <div id="verifyProcessAnim" class="verify-anim-banner hidden verify-field full-span" aria-live="polite">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div id="verifyAnimSpinner" class="verify-spinner-ring"></div>
+              <div>
+                <div id="verifyAnimTitle" class="verify-anim-title">Submitting Verification Request...</div>
+                <div id="verifyAnimSub" class="verify-anim-sub">Verifying your $1 wallet balance and sending request.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="verify-field full-span">
+            <div class="action-group">
+              <button type="submit" id="submitVerifyBtn" class="btn-gold">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span id="submitVerifyBtnLabel">Submit Request ($1 / 1 Month)</span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <span id="verifyStatusText" class="status-text" role="status" aria-live="polite"></span>
+      </section>
+
+      <section class="verify-section-card">
+        <div class="verify-section-head">
+          <h2 class="verify-section-title">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>Your Verification Requests</span>
+          </h2>
+          <span class="badge-muted">Status</span>
+        </div>
+
+        <div id="myVerificationRequestsList" class="verify-history-list">
+          <div class="verify-sub">Sign in to view your verification request history.</div>
+        </div>
+      </section>
+
+      <section class="verify-section-card">
+        <div class="verify-section-head">
+          <h2 class="verify-section-title">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>Verification Guidelines</span>
+          </h2>
+        </div>
+        <ul class="verify-info-list">
+          <li>The verified badge costs <strong>$1 for 1 month</strong> (30 days) from your wallet balance.</li>
+          <li>Your account should have a real profile identity and follow Prompt Ghor community guidelines.</li>
+          <li>Misleading information or impersonation requests may be rejected during Prompt Ghor team review.</li>
+          <li>Once approved by the Prompt Ghor team, your verified badge status activates for 1 month.</li>
+        </ul>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <a href="index.html" class="bnav-btn">
+        <i class="fa-solid fa-house"></i>
+        <span>Feed</span>
+      </a>
+      <a href="saved.html" class="bnav-btn">
+        <i class="fa-regular fa-bookmark"></i>
+        <span>Saved</span>
+      </a>
+      <a href="create.html" class="bnav-btn plus-bnav" title="Post Prompt">
+        <span class="plus-circle"><i class="fa-solid fa-plus"></i></span>
+        <span>Post</span>
+      </a>
+      <a href="notifications.html" class="bnav-btn">
+        <i class="fa-regular fa-bell"></i>
+        <span>Alerts</span>
+      </a>
+      <a href="profile.html" id="bottomProfileTab" class="bnav-btn">
+        <i class="fa-regular fa-user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const menuBtn = document.getElementById("verifyMenuBtn");
+      const drawer = document.getElementById("verifySideDrawer");
+      const closeDrawerBtn = document.getElementById("closeVerifyDrawerBtn");
+      const nameInput = document.getElementById("verifyFullName");
+      const catSelect = document.getElementById("verifyCategory");
+      const previewName = document.getElementById("verifyPreviewName");
+      const previewCategory = document.getElementById("verifyPreviewCategory");
+      const previewInitial = document.getElementById("verifyPreviewInitial");
+
+      function openDrawer() {
+        drawer?.classList.remove("hidden");
+      }
+
+      function closeDrawer() {
+        drawer?.classList.add("hidden");
+      }
+
+      menuBtn?.addEventListener("click", openDrawer);
+      closeDrawerBtn?.addEventListener("click", closeDrawer);
+      drawer?.addEventListener("click", (e) => {
+        if (e.target === drawer) closeDrawer();
+      });
+
+      function syncPreview() {
+        const name = (nameInput?.value || "").trim() || "Your Display Name";
+        const cat = (catSelect?.value || "Prompt Creator").trim();
+        if (previewName) previewName.textContent = name;
+        if (previewCategory) {
+          previewCategory.textContent = `${cat} • $1 Fee for 1 Month (133 BDT)`;
+        }
+        if (previewInitial) previewInitial.textContent = name.charAt(0).toUpperCase() || "A";
+      }
+
+      nameInput?.addEventListener("input", syncPreview);
+      catSelect?.addEventListener("change", syncPreview);
+      syncPreview();
+    })();
+  </script>
+  <script type="module" src="./verification.js?v=3"></script>
+  <script type="module" src="./msg-badge.js"></script>
+</body>
+</html>

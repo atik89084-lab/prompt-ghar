@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Messages — Prompt Ghor</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="feed.css" />
+  <style>
+    .nav-left-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #headerMsgBtn,
+    #headerProfileBtn {
+      position: relative;
+      text-decoration: none;
+    }
+
+    #headerMsgBtn:hover,
+    #headerProfileBtn:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    #headerProfileBtn {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #headerProfileBtn .avatar-sm {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .side-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(5, 5, 9, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+    }
+
+    .side-drawer-backdrop.hidden {
+      display: none;
+    }
+
+    .side-drawer-panel {
+      width: 285px;
+      max-width: 82vw;
+      height: 100%;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .side-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .drawer-item-btn i {
+      width: 18px;
+      text-align: center;
+      color: var(--gold);
+    }
+
+    .drawer-item-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border);
+    }
+
+    .drawer-item-btn.danger-item {
+      color: #f87171;
+    }
+
+    .drawer-item-btn.danger-item i {
+      color: #f87171;
+    }
+
+    .drawer-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+
+    .msg-shell {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 12px 24px;
+    }
+
+    .msg-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 14px;
+      min-height: calc(100vh - 160px);
+    }
+
+    .msg-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .msg-panel-head {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .msg-panel-head h2 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .msg-search-wrap {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    .msg-search-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .msg-search-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(245, 176, 65, 0.14);
+    }
+
+    .user-search-dropdown {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      top: calc(100% - 2px);
+      background: var(--bg-surface);
+      border: 1px solid rgba(245, 176, 65, 0.4);
+      border-radius: 12px;
+      max-height: 240px;
+      overflow-y: auto;
+      z-index: 35;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+    }
+
+    .chat-list-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      color: var(--text-main);
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .chat-row:hover {
+      background: var(--bg-hover);
+    }
+
+    .chat-row.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+    }
+
+    .chat-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .chat-row-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .chat-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .chat-row-name {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-row-time {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .chat-row-preview {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .chat-row-preview.typing-active {
+      color: #4ade80;
+      font-weight: 700;
+    }
+
+    .chat-row.unread .chat-row-preview {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .chat-unread-pill {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #111115;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .thread-head {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-surface);
+    }
+
+    .thread-user-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-main);
+      min-width: 0;
+    }
+
+    .thread-back-btn {
+      display: none;
+    }
+
+    #messagesScrollBox {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      max-height: calc(100vh - 295px);
+      min-height: 300px;
+    }
+
+    #messagesScrollBox .bubble-row {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      margin-bottom: 12px;
+    }
+
+    #messagesScrollBox .bubble-row.mine {
+      align-items: flex-end;
+    }
+
+    #messagesScrollBox .bubble-row.theirs {
+      align-items: flex-start;
+    }
+
+    #messagesScrollBox .msg-bubble {
+      display: inline-block;
+      width: fit-content;
+      max-width: 72%;
+      height: auto;
+      min-height: 0;
+      padding: 8px 13px;
+      border-radius: 16px;
+      font-size: 0.9rem;
+      line-height: 1.35;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    #messagesScrollBox .bubble-row.mine .msg-bubble {
+      background: var(--gold);
+      color: #111115;
+      border-bottom-right-radius: 4px;
+      font-weight: 600;
+    }
+
+    #messagesScrollBox .bubble-row.theirs .msg-bubble {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    #messagesScrollBox .msg-bubble-img {
+      display: block;
+      width: auto;
+      max-width: 190px;
+      max-height: 190px;
+      height: auto;
+      border-radius: 10px;
+      margin-bottom: 4px;
+      object-fit: cover;
+      cursor: zoom-in;
+    }
+
+    #messagesScrollBox .msg-time-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      padding: 0 2px;
+    }
+
+    .msg-del-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.72rem;
+      padding: 0 2px;
+      transition: color 0.15s ease;
+    }
+
+    .msg-del-btn:hover {
+      color: var(--danger);
+    }
+
+    .composer-bar {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--bg-surface);
+    }
+
+    .composer-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .composer-input {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 14px;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .composer-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(245, 176, 65, 0.14);
+    }
+
+    .msg-img-preview-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 10px;
+      width: fit-content;
+    }
+
+    .msg-img-preview-wrap img {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    @media (max-width: 760px) {
+      .msg-grid {
+        grid-template-columns: 1fr;
+        min-height: calc(100vh - 155px);
+      }
+
+      .msg-grid.thread-open .inbox-pane {
+        display: none;
+      }
+
+      .msg-grid:not(.thread-open) .thread-pane {
+        display: none;
+      }
+
+      .thread-back-btn {
+        display: inline-flex;
+      }
+
+      #messagesScrollBox {
+        max-height: calc(100vh - 280px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="fb-shell">
+    <header class="top-nav">
+      <div class="nav-left nav-left-group">
+        <button type="button" id="msgMenuBtn" class="btn-icon" title="Menu" aria-label="Open Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="index.html" class="brand">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Prompt Ghor</span>
+        </a>
+      </div>
+
+      <div class="center-tabs">
+        <a href="index.html" class="tab-btn">
+          <i class="fa-solid fa-house"></i>
+          <span>Feed</span>
+        </a>
+        <a href="saved.html" class="tab-btn">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="create.html" class="tab-btn plus-tab">
+          <i class="fa-solid fa-plus"></i>
+          <span>Post</span>
+        </a>
+        <a href="notifications.html" class="tab-btn">
+          <i class="fa-regular fa-bell"></i>
+          <span>Alerts</span>
+        </a>
+        <a href="profile.html" id="topProfileTab" class="tab-btn">
+          <i class="fa-regular fa-user"></i>
+          <span>Profile</span>
+        </a>
+      </div>
+
+      <div class="nav-right">
+        <div id="guestActions" class="auth-buttons">
+          <a href="login.html" class="btn-gold">Log In</a>
+        </div>
+
+        <div id="userActions" class="user-menu hidden">
+          <span id="headerUserName" class="user-label hidden"></span>
+          <a href="messages.html" id="headerMsgBtn" class="btn-icon" title="Messages" aria-label="Messages">
+            <i class="fa-regular fa-comment-dots"></i>
+          </a>
+          <a href="profile.html" id="headerProfileBtn" class="btn-icon" title="My Profile" aria-label="My Profile" style="display:inline-flex;align-items:center;justify-content:center;">
+            <img id="headerAvatar" src="" alt="Avatar" class="avatar-sm hidden" />
+            <i class="fa-regular fa-user" id="headerProfileFallbackIcon"></i>
+          </a>
+          <button type="button" id="logoutBtn" class="btn-icon hidden" title="Logout">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <aside id="msgSideDrawer" class="side-drawer-backdrop hidden" aria-label="Messages Menu">
+      <div class="side-drawer-panel">
+        <div class="side-drawer-head">
+          <span class="brand">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Prompt Ghor</span>
+          </span>
+          <button type="button" id="closeMsgDrawerBtn" class="btn-icon" aria-label="Close Menu">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <a href="index.html?sort=for_you" class="drawer-item-btn">
+          <i class="fa-solid fa-fire"></i>
+          <span>For You</span>
+        </a>
+        <a href="saved.html" class="drawer-item-btn">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="star.html" class="drawer-item-btn">
+          <i class="fa-solid fa-star"></i>
+          <span>Star</span>
+        </a>
+        <a href="suggestions.html" class="drawer-item-btn">
+          <i class="fa-regular fa-lightbulb"></i>
+          <span>Suggestion</span>
+        </a>
+        <a href="settings.html" class="drawer-item-btn">
+          <i class="fa-solid fa-gear"></i>
+          <span>Setting</span>
+        </a>
+        <a href="verification.html" class="drawer-item-btn">
+          <i class="fa-solid fa-certificate"></i>
+          <span>Verification Badge</span>
+        </a>
+        <a href="personal-info.html" class="drawer-item-btn">
+          <i class="fa-regular fa-id-card"></i>
+          <span>Personal Information</span>
+        </a>
+        <a href="wallet.html" class="drawer-item-btn">
+          <i class="fa-solid fa-wallet"></i>
+          <span>Wallet</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <a href="help.html" class="drawer-item-btn">
+          <i class="fa-regular fa-circle-question"></i>
+          <span>Help &amp; Support</span>
+        </a>
+        <a href="privacy.html" class="drawer-item-btn">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Privacy Policy</span>
+        </a>
+        <a href="terms.html" class="drawer-item-btn">
+          <i class="fa-regular fa-file-lines"></i>
+          <span>Terms of Service</span>
+        </a>
+        <a href="about.html" class="drawer-item-btn">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>About</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <button type="button" class="drawer-item-btn" id="drawerLogoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+        <a href="delete-account.html" class="drawer-item-btn danger-item" id="drawerDeleteAccountBtn">
+          <i class="fa-regular fa-trash-can"></i>
+          <span>Delete Account</span>
+        </a>
+      </div>
+    </aside>
+    <main class="msg-shell">
+      <div id="msgGrid" class="msg-grid">
+        <section class="msg-panel inbox-pane">
+          <div class="msg-panel-head">
+            <h2>Messages</h2>
+            <span id="totalUnreadLabel" class="badge-muted"></span>
+          </div>
+
+          <div class="msg-search-wrap">
+            <input
+              type="text"
+              id="userSearchInput"
+              class="msg-search-input"
+              placeholder="Search creators to start chat..."
+              autocomplete="off"
+            />
+            <div id="userSearchDropdown" class="user-search-dropdown hidden"></div>
+          </div>
+
+          <div id="chatListBox" class="chat-list-scroll">
+            <div class="empty-box" style="padding:24px 12px;">
+              <p>Loading conversations...</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="msg-panel thread-pane">
+          <div id="threadEmptyState" class="empty-box" style="margin:auto;">
+            <i class="fa-regular fa-paper-plane"></i>
+            <h3>Your Direct Messages</h3>
+            <p>Select a conversation or search any creator to start chatting.</p>
+          </div>
+
+          <div id="threadActiveBox" class="hidden" style="display:flex;flex-direction:column;height:100%;">
+            <div class="thread-head">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                <button type="button" id="backToInboxBtn" class="btn-icon thread-back-btn" aria-label="Back">
+                  <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <a id="threadPeerLink" href="profile.html" class="thread-user-link">
+                  <div id="threadPeerAvatar" class="post-avatar">M</div>
+                  <div>
+                    <div id="threadPeerName" class="post-author-name">Member</div>
+                    <div id="threadPeerSub" class="post-sub">Offline</div>
+                  </div>
+                </a>
+              </div>
+            </div>
+
+            <div id="messagesScrollBox" class="messages-scroll"></div>
+
+            <form id="messageForm" class="composer-bar">
+              <div id="msgPhotoPreviewBox" class="msg-img-preview-wrap hidden">
+                <img id="msgPhotoPreview" src="" alt="Preview" />
+                <button type="button" id="removeMsgPhotoBtn" class="btn-icon" aria-label="Remove image">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+
+              <div class="composer-row">
+                <label for="msgPhotoInput" class="btn-icon" title="Attach image" style="cursor:pointer;">
+                  <i class="fa-regular fa-image"></i>
+                </label>
+                <input type="file" id="msgPhotoInput" accept="image/*" class="hidden" />
+
+                <input
+                  type="text"
+                  id="messageInput"
+                  class="composer-input"
+                  placeholder="Write a message..."
+                  autocomplete="off"
+                />
+
+                <button type="submit" id="sendMsgBtn" class="btn-gold">
+                  <i class="fa-solid fa-paper-plane"></i>
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <div id="chatPhotoLightbox" class="chat-photo-lightbox hidden" role="dialog" aria-label="Full size photo">
+      <button type="button" id="closeChatPhotoLightboxBtn" class="chat-photo-lightbox-close" aria-label="Close photo">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="chat-photo-lightbox-box">
+        <img id="chatPhotoLightboxImg" src="" alt="Full size photo" />
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="index.html" class="bnav-btn">
+        <i class="fa-solid fa-house"></i>
+        <span>Feed</span>
+      </a>
+      <a href="saved.html" class="bnav-btn">
+        <i class="fa-regular fa-bookmark"></i>
+        <span>Saved</span>
+      </a>
+      <a href="create.html" class="bnav-btn plus-bnav" title="Post Prompt">
+        <span class="plus-circle"><i class="fa-solid fa-plus"></i></span>
+        <span>Post</span>
+      </a>
+      <a href="notifications.html" class="bnav-btn">
+        <i class="fa-regular fa-bell"></i>
+        <span>Alerts</span>
+      </a>
+      <a href="profile.html" id="bottomProfileTab" class="bnav-btn">
+        <i class="fa-regular fa-user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const menuBtn = document.getElementById("msgMenuBtn");
+      const drawer = document.getElementById("msgSideDrawer");
+      const closeDrawerBtn = document.getElementById("closeMsgDrawerBtn");
+
+      function openDrawer() {
+        drawer?.classList.remove("hidden");
+      }
+
+      function closeDrawer() {
+        drawer?.classList.add("hidden");
+      }
+
+      menuBtn?.addEventListener("click", openDrawer);
+      closeDrawerBtn?.addEventListener("click", closeDrawer);
+      drawer?.addEventListener("click", (e) => {
+        if (e.target === drawer) closeDrawer();
+      });
+    })();
+  </script>
+  <script type="module">
+    import { watchAuth, logoutUser } from "./auth.js";
+    import { db } from "./firebase-config.js";
+    import { doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const avatarEl = document.getElementById("headerAvatar");
+    const fallbackIcon = document.getElementById("headerProfileFallbackIcon");
+    const guestActions = document.getElementById("guestActions");
+    const userActions = document.getElementById("userActions");
+    const drawerLogoutBtn = document.getElementById("drawerLogoutBtn");
+    let unsubUser = null;
+
+    function paintAvatar(photoUrl) {
+      if (!avatarEl) return;
+      if (photoUrl) {
+        avatarEl.src = photoUrl;
+        avatarEl.classList.remove("hidden");
+        fallbackIcon?.classList.add("hidden");
+      } else {
+        avatarEl.src = "";
+        avatarEl.classList.add("hidden");
+        fallbackIcon?.classList.remove("hidden");
+      }
+    }
+
+    drawerLogoutBtn?.addEventListener("click", async () => {
+      try {
+        await logoutUser();
+        window.location.href = "login.html";
+      } catch (err) {
+        console.error("Logout failed:", err);
+      }
+    });
+
+    watchAuth((user) => {
+      if (typeof unsubUser === "function") {
+        unsubUser();
+        unsubUser = null;
+      }
+      if (!user) {
+        guestActions?.classList.remove("hidden");
+        userActions?.classList.add("hidden");
+        paintAvatar("");
+        return;
+      }
+      guestActions?.classList.add("hidden");
+      userActions?.classList.remove("hidden");
+      paintAvatar(user.photoURL || "");
+      unsubUser = onSnapshot(doc(db, "users", user.uid), (snap) => {
+        const data = snap.exists() ? snap.data() || {} : {};
+        paintAvatar(data.photo || data.photoURL || user.photoURL || "");
+      });
+    });
+  </script>
+  <script type="module" src="messages.js"></script>
+  <script type="module" src="msg-badge.js"></script>
+</body>
+</html>

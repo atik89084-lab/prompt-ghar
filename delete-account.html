@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delete Account — Prompt Ghor</title>
+  <meta
+    name="description"
+    content="Permanently delete your Prompt Ghor account, review important warnings on wallet, stars, and 90-day retention, and confirm account removal."
+  />
+  <link rel="stylesheet" href="./feed.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    .nav-left-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #headerMsgBtn,
+    #headerProfileBtn {
+      position: relative;
+      text-decoration: none;
+    }
+
+    #headerMsgBtn:hover,
+    #headerProfileBtn:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    #headerProfileBtn {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #headerProfileBtn .avatar-sm {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .side-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(5, 5, 9, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+    }
+
+    .side-drawer-backdrop.hidden {
+      display: none;
+    }
+
+    .side-drawer-panel {
+      width: 285px;
+      max-width: 82vw;
+      height: 100%;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .side-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .drawer-item-btn i {
+      width: 18px;
+      text-align: center;
+      color: var(--gold);
+    }
+
+    .drawer-item-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border);
+    }
+
+    .drawer-item-btn.active-link {
+      background: rgba(245, 176, 65, 0.12);
+      border-color: rgba(245, 176, 65, 0.35);
+      color: var(--gold);
+    }
+
+    .drawer-item-btn.danger-item {
+      color: #f87171;
+    }
+
+    .drawer-item-btn.danger-item i {
+      color: #f87171;
+    }
+
+    .drawer-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+
+    .delete-hero-card,
+    .delete-section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 12px;
+    }
+
+    .delete-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(248, 113, 113, 0.14);
+      color: #f87171;
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      margin-bottom: 10px;
+    }
+
+    .delete-hero-title {
+      margin: 0 0 8px;
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .delete-p {
+      margin: 0 0 10px;
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: var(--text-main);
+    }
+
+    .delete-muted {
+      margin: 0 0 10px;
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .delete-section-title {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .delete-warn-box {
+      margin-top: 8px;
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: rgba(248, 113, 113, 0.08);
+      border: 1px solid rgba(248, 113, 113, 0.32);
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: #fca5a5;
+    }
+
+    .delete-list {
+      margin: 8px 0 12px;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: var(--text-main);
+    }
+
+    .delete-field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .delete-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .delete-select,
+    .delete-input {
+      width: 100%;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .delete-select:focus,
+    .delete-input:focus {
+      border-color: var(--gold);
+    }
+
+    .delete-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 0.83rem;
+      line-height: 1.5;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .delete-check-row input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: #ef4444;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .delete-actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-danger-solid {
+      background: #ef4444;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-danger-solid:hover:not(:disabled) {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-danger-solid:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .delete-status-msg {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    .delete-status-msg.error {
+      color: #f87171;
+    }
+
+    .delete-status-msg.success {
+      color: #4ade80;
+    }
+
+    @keyframes deletePopIn {
+      0% {
+        opacity: 0;
+        transform: translateY(16px) scale(0.92);
+      }
+      70% {
+        opacity: 1;
+        transform: translateY(-3px) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .delete-popup-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(5, 5, 10, 0.78);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .delete-popup-backdrop.hidden {
+      display: none;
+    }
+
+    .delete-popup-card {
+      width: 100%;
+      max-width: 380px;
+      background: linear-gradient(160deg, #1d1a24, #12121a);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      border-radius: 18px;
+      padding: 22px 18px;
+      text-align: center;
+      animation: deletePopIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .delete-popup-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: rgba(248, 113, 113, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #f87171;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+    }
+
+    .delete-popup-icon.is-success {
+      background: rgba(74, 222, 128, 0.16);
+      border-color: rgba(74, 222, 128, 0.45);
+      color: #4ade80;
+    }
+
+    .delete-popup-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .delete-popup-text {
+      margin: 8px 0 16px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .delete-popup-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .delete-popup-btn {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .delete-popup-btn.confirm-danger {
+      background: #ef4444;
+      border-color: #ef4444;
+      color: #fff;
+    }
+
+    .delete-popup-btn.confirm-gold {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #111118;
+    }
+  </style>
+</head>
+<body>
+  <div class="fb-shell">
+    <!-- Top Navigation Bar -->
+    <header class="top-nav">
+      <div class="nav-left nav-left-group">
+        <button type="button" id="deleteMenuBtn" class="btn-icon" title="Menu" aria-label="Open Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="index.html" class="brand">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Prompt Ghor</span>
+        </a>
+      </div>
+
+      <!-- Desktop Center Nav Links -->
+      <nav class="center-tabs" aria-label="Primary Navigation">
+        <a href="index.html" class="tab-btn" title="Home Feed">
+          <i class="fa-solid fa-house"></i>
+          <span>Feed</span>
+        </a>
+        <a href="saved.html" class="tab-btn" title="Saved Prompts">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="create.html" class="tab-btn plus-tab" title="Create Prompt">
+          <i class="fa-solid fa-plus"></i>
+          <span>Post</span>
+        </a>
+        <a href="notifications.html" class="tab-btn" title="Notifications">
+          <i class="fa-regular fa-bell"></i>
+          <span>Alerts</span>
+        </a>
+        <a href="profile.html" id="topProfileTab" class="tab-btn" title="My Profile">
+          <i class="fa-regular fa-user"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <!-- Right Auth Controls -->
+      <div class="nav-right">
+        <div id="guestActions" class="auth-buttons">
+          <a href="login.html" class="btn-outline">Log In</a>
+          <a href="signup.html" class="btn-gold">Sign Up</a>
+        </div>
+
+        <div id="userActions" class="user-menu hidden">
+          <span id="headerUserName" class="user-label hidden"></span>
+          <a href="messages.html" id="headerMsgBtn" class="btn-icon" title="Messages" aria-label="Messages">
+            <i class="fa-regular fa-comment-dots"></i>
+          </a>
+          <a href="profile.html" id="headerProfileBtn" class="btn-icon" title="My Profile" aria-label="My Profile" style="display:inline-flex;align-items:center;justify-content:center;">
+            <img id="headerAvatar" src="" alt="User avatar" class="avatar-sm hidden" />
+            <i class="fa-regular fa-user" id="headerProfileFallbackIcon"></i>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Side Drawer Matching App Menu -->
+    <aside id="deleteSideDrawer" class="side-drawer-backdrop hidden" aria-label="Navigation Menu">
+      <div class="side-drawer-panel">
+        <div class="side-drawer-head">
+          <span class="brand">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Prompt Ghor</span>
+          </span>
+          <button type="button" id="closeDeleteDrawerBtn" class="btn-icon" aria-label="Close Menu">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <a href="index.html?sort=for_you" class="drawer-item-btn">
+          <i class="fa-solid fa-fire"></i>
+          <span>For You</span>
+        </a>
+        <a href="saved.html" class="drawer-item-btn">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="star.html" class="drawer-item-btn">
+          <i class="fa-solid fa-star"></i>
+          <span>Star</span>
+        </a>
+        <a href="suggestions.html" class="drawer-item-btn">
+          <i class="fa-regular fa-lightbulb"></i>
+          <span>Suggestion</span>
+        </a>
+        <a href="settings.html" class="drawer-item-btn">
+          <i class="fa-solid fa-gear"></i>
+          <span>Setting</span>
+        </a>
+        <a href="verification.html" class="drawer-item-btn">
+          <i class="fa-solid fa-certificate"></i>
+          <span>Verification Badge</span>
+        </a>
+        <a href="personal-info.html" class="drawer-item-btn">
+          <i class="fa-regular fa-id-card"></i>
+          <span>Personal Information</span>
+        </a>
+        <a href="wallet.html" class="drawer-item-btn">
+          <i class="fa-solid fa-wallet"></i>
+          <span>Wallet</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <a href="help.html" class="drawer-item-btn">
+          <i class="fa-regular fa-circle-question"></i>
+          <span>Help &amp; Support</span>
+        </a>
+        <a href="privacy.html" class="drawer-item-btn">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Privacy Policy</span>
+        </a>
+        <a href="terms.html" class="drawer-item-btn">
+          <i class="fa-regular fa-file-lines"></i>
+          <span>Terms of Service</span>
+        </a>
+        <a href="about.html" class="drawer-item-btn">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>About</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <button type="button" class="drawer-item-btn" id="drawerLogoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+        <a href="delete-account.html" class="drawer-item-btn danger-item active-link" id="drawerDeleteAccountBtn">
+          <i class="fa-regular fa-trash-can"></i>
+          <span>Delete Account</span>
+        </a>
+      </div>
+    </aside>
+        <!-- Main Delete Account Content -->
+    <main class="main-stream">
+      <section class="delete-hero-card">
+        <span class="delete-badge">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <span>Permanent Action</span>
+        </span>
+        <h1 class="delete-hero-title">Delete Your Prompt Ghor Account</h1>
+        <p id="deleteAccountSub" class="delete-p">
+          Please read everything carefully before deleting your account. Once removed, your sign-in access and profile record on <strong>Prompt Ghor</strong> will be deleted.
+        </p>
+        <div class="delete-warn-box">
+          <strong>Warning:</strong> Account deletion is permanent. Make sure you have completed any pending wallet or withdrawal checks and understand our <strong>03 months (90 days)</strong> retention and <strong>Terms of Service</strong> rules before proceeding.
+        </div>
+      </section>
+
+      <section class="delete-section-card">
+        <h2 class="delete-section-title">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>What Happens When You Delete Your Account</span>
+        </h2>
+        <ul class="delete-list">
+          <li>
+            <strong>Sign-In &amp; Profile Removal:</strong> Your authentication account and user profile data on Prompt Ghor will be deleted, and you will be signed out immediately.
+          </li>
+          <li>
+            <strong>Wallet, Top-Up, Star &amp; Withdraw Rules:</strong> Complete any necessary wallet or Star actions beforehand. Remember that minimum Star purchase is <strong>$1.00</strong> with wallet balance, and Prompt Ghor bears no liability for wrong numbers or mismatched payment methods on top-ups or withdrawals.
+          </li>
+          <li>
+            <strong>03 Months / 90-Day Retention Policy:</strong> Where applicable under safety, fraud prevention, or system rules, certain activity or history logs follow a maximum retention window of <strong>03 months (90 days)</strong>.
+          </li>
+        </ul>
+      </section>
+
+      <section class="delete-section-card">
+        <h2 class="delete-section-title">
+          <i class="fa-solid fa-user-xmark"></i>
+          <span>Confirm Account Deletion</span>
+        </h2>
+
+        <div id="deleteGuestNotice" class="delete-warn-box hidden">
+          You are currently not signed in. Please <a href="login.html" style="color:var(--gold);font-weight:800;">Log In</a> to your account first before deleting it.
+        </div>
+
+        <form id="deleteAccountForm">
+          <div class="delete-field-group">
+            <label for="deleteReasonSelect" class="delete-label">Reason for leaving (optional)</label>
+            <select id="deleteReasonSelect" class="delete-select">
+              <option value="">Select a reason (optional)</option>
+              <option value="not_using">No longer using Prompt Ghor</option>
+              <option value="privacy_concerns">Privacy or account preferences</option>
+              <option value="creating_new">Starting a fresh account</option>
+              <option value="other">Other reason</option>
+            </select>
+          </div>
+
+          <div class="delete-field-group">
+            <label for="deleteConfirmInput" class="delete-label">Type <strong>DELETE</strong> to confirm</label>
+            <input
+              id="deleteConfirmInput"
+              type="text"
+              class="delete-input"
+              placeholder="Type DELETE here"
+              autocomplete="off"
+            />
+          </div>
+
+          <label class="delete-check-row">
+            <input type="checkbox" id="deleteUnderstandCheck" />
+            <span>
+              I understand that deleting my Prompt Ghor account is permanent, I have reviewed the <strong>Terms of Service</strong> and <strong>Privacy Policy</strong>, and I want to delete my account now.
+            </span>
+          </label>
+
+          <p id="deleteStatusMsg" class="delete-status-msg" role="status" aria-live="polite"></p>
+
+          <div class="delete-actions-bar">
+            <a href="settings.html" class="btn-outline" style="text-decoration:none;">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Keep Account &amp; Go Back</span>
+            </a>
+
+            <button type="submit" id="openDeleteConfirmBtn" class="btn-danger-solid" disabled>
+              <i class="fa-regular fa-trash-can"></i>
+              <span>Delete My Account</span>
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <!-- Confirmation / Status Popup Modal -->
+    <div id="deletePopupModal" class="delete-popup-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deletePopupTitle">
+      <div class="delete-popup-card">
+        <div id="deletePopupIcon" class="delete-popup-icon">
+          <i id="deletePopupIconEl" class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 id="deletePopupTitle" class="delete-popup-title">Confirm Account Deletion</h3>
+        <p id="deletePopupText" class="delete-popup-text">
+          Are you sure you want to permanently delete your Prompt Ghor account? This cannot be undone.
+        </p>
+        <div id="deletePopupConfirmRow" class="delete-popup-actions">
+          <button type="button" id="cancelDeletePopupBtn" class="delete-popup-btn">Cancel</button>
+          <button type="button" id="confirmDeleteFinalBtn" class="delete-popup-btn confirm-danger">Yes, Delete</button>
+        </div>
+        <div id="deletePopupDoneRow" class="delete-popup-actions hidden">
+          <button type="button" id="closeDeletePopupBtn" class="delete-popup-btn confirm-gold">Okay</button>
+        </div>
+      </div>
+    </div>
+        <!-- Mobile Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <a href="index.html" class="bnav-btn">
+        <i class="fa-solid fa-house"></i>
+        <span>Feed</span>
+      </a>
+      <a href="saved.html" class="bnav-btn">
+        <i class="fa-regular fa-bookmark"></i>
+        <span>Saved</span>
+      </a>
+      <a href="create.html" class="bnav-btn plus-bnav" title="Create Prompt">
+        <span class="plus-circle"><i class="fa-solid fa-plus"></i></span>
+        <span>Post</span>
+      </a>
+      <a href="notifications.html" class="bnav-btn" title="Notifications">
+        <i class="fa-regular fa-bell"></i>
+        <span>Alerts</span>
+      </a>
+      <a href="profile.html" id="bottomProfileTab" class="bnav-btn">
+        <i class="fa-regular fa-user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script type="module" src="./delete-account.js"></script>
+  <script type="module" src="./msg-badge.js"></script>
+</body>
+</html>

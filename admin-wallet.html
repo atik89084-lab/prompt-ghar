@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Wallet Dashboard — Prompt Ghor</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="admin.css" />
+  <style>
+    .admin-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .stat-sub-bdt {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--gold, #f5b041);
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .wallet-actions-panel {
+      margin-top: 14px;
+      background: var(--bg-card, #14141c);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .wallet-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wallet-panel-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-main, #fff);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wallet-panel-title i {
+      color: var(--gold, #f5b041);
+    }
+
+    .wallet-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .wallet-action-card {
+      background: var(--bg-surface, #1d1d28);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+      border-radius: 12px;
+      padding: 14px;
+      color: var(--text-main, #fff);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+    }
+
+    .wallet-action-card:hover {
+      border-color: var(--gold, #f5b041);
+      background: rgba(245, 176, 65, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .wallet-action-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .wallet-action-left i {
+      color: var(--gold, #f5b041);
+      font-size: 1rem;
+    }
+
+    .wallet-action-count {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--gold, #f5b041);
+      background: rgba(245, 176, 65, 0.14);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    @media (max-width: 900px) {
+      .admin-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .wallet-nav-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .admin-stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-page">
+    <header class="admin-topbar">
+      <div class="admin-brand-wrap">
+        <a href="admin.html" class="admin-brand">
+          <span class="brand-badge-icon"><i class="fa-solid fa-bolt"></i></span>
+          <span>Prompt Ghor</span>
+        </a>
+        <span class="admin-role-tag"><i class="fa-solid fa-crown"></i> SUPER ADMIN</span>
+      </div>
+
+      <div class="admin-top-actions">
+        <div id="adminProfileChip" class="admin-profile-chip hidden">
+          <i class="fa-solid fa-user-shield"></i>
+          <span id="adminDisplayName">Admin</span>
+        </div>
+        <a href="index.html" class="admin-link-btn" title="Open Main Site">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          <span>View Site</span>
+        </a>
+        <button type="button" id="adminLogoutBtn" class="admin-logout-btn" title="Sign Out">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="admin-subnav" aria-label="Admin Navigation">
+      <a href="admin.html" class="admin-nav-btn">
+        <i class="fa-solid fa-gauge-high"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="post-manage.html" class="admin-nav-btn">
+        <i class="fa-solid fa-layer-group"></i>
+        <span>Post Manage</span>
+        <span id="navPostsBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="user.html" class="admin-nav-btn">
+        <i class="fa-solid fa-users-gear"></i>
+        <span>Users &amp; Roles</span>
+        <span id="navUsersBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="admin-wallet.html" class="admin-nav-btn active">
+        <i class="fa-solid fa-wallet"></i>
+        <span>Admin Wallet</span>
+        <span id="navWalletBadge" class="nav-count-pill">0</span>
+      </a>
+      <button type="button" id="refreshAdminWalletBtn" class="admin-nav-btn refresh-btn">
+        <i class="fa-solid fa-rotate-right"></i>
+        <span>Refresh</span>
+      </button>
+    </nav>
+
+    <main class="admin-main">
+      <div id="adminGuardBox" class="admin-guard-box">
+        <i class="fa-solid fa-shield-halved"></i>
+        <h2>Verifying Admin Authority...</h2>
+        <p>Checking Firestore role permissions for Prompt Ghor wallet panel.</p>
+      </div>
+
+      <div id="adminContent" class="admin-content hidden">
+        <section class="admin-hero-banner">
+          <div>
+            <span class="hero-kicker">Wallet &amp; Payment Control</span>
+            <h1>Admin Wallet Dashboard</h1>
+            <p class="admin-sub">Track top-up orders, withdrawals, active payment numbers, and wallet history.</p>
+          </div>
+        </section>
+
+        <section class="admin-stats-grid" aria-label="Wallet Summary">
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Pending Top Ups</span>
+              <span class="stat-icon"><i class="fa-solid fa-arrow-down-left"></i></span>
+            </div>
+            <strong id="pendingTopupCount" class="stat-num">0</strong>
+            <span class="stat-hint">Awaiting approval</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Pending Withdraws</span>
+              <span class="stat-icon"><i class="fa-solid fa-arrow-up-right"></i></span>
+            </div>
+            <strong id="pendingWithdrawCount" class="stat-num">0</strong>
+            <span class="stat-hint">Payout requests</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Approved Top Ups</span>
+              <span class="stat-icon"><i class="fa-solid fa-circle-check"></i></span>
+            </div>
+            <strong id="approvedTopupUsd" class="stat-num">$0.00</strong>
+            <span id="approvedTopupBdt" class="stat-sub-bdt">0 BDT • $1 = 133 BDT</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Approved Withdraws</span>
+              <span class="stat-icon"><i class="fa-solid fa-money-bill-transfer"></i></span>
+            </div>
+            <strong id="approvedWithdrawUsd" class="stat-num">$0.00</strong>
+            <span id="approvedWithdrawBdt" class="stat-sub-bdt">0 BDT • Paid out</span>
+          </div>
+        </section>
+
+        <section class="wallet-actions-panel" aria-label="Wallet Management Modules">
+          <div class="wallet-panel-head">
+            <h2 class="wallet-panel-title">
+              <i class="fa-solid fa-sliders"></i>
+              <span>Wallet Controls</span>
+            </h2>
+            <span class="stat-hint">Open dedicated module</span>
+          </div>
+
+          <div class="wallet-nav-grid">
+            <a href="admin-payment-numbers.html" class="wallet-action-card">
+              <span class="wallet-action-left">
+                <i class="fa-solid fa-hashtag"></i>
+                <span>Payment Numbers</span>
+              </span>
+              <span id="activeMethodsBadge" class="wallet-action-count">0 active</span>
+            </a>
+
+            <a href="admin-topup-requests.html" class="wallet-action-card">
+              <span class="wallet-action-left">
+                <i class="fa-solid fa-arrow-down-left"></i>
+                <span>Top Up Requests</span>
+              </span>
+              <span id="cardTopupBadge" class="wallet-action-count">0 pending</span>
+            </a>
+
+            <a href="admin-withdraw-requests.html" class="wallet-action-card">
+              <span class="wallet-action-left">
+                <i class="fa-solid fa-arrow-up-right"></i>
+                <span>Withdraw Requests</span>
+              </span>
+              <span id="cardWithdrawBadge" class="wallet-action-count">0 pending</span>
+            </a>
+          </div>
+        </section>
+
+        <section class="wallet-actions-panel" aria-label="Admin Wallet History">
+          <div class="wallet-panel-head">
+            <h2 class="wallet-panel-title">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+              <span>Wallet History</span>
+            </h2>
+            <span class="stat-hint">All processed &amp; pending logs</span>
+          </div>
+
+          <div class="wallet-nav-grid">
+            <a href="admin-topup-history.html" class="wallet-action-card">
+              <span class="wallet-action-left">
+                <i class="fa-solid fa-arrow-down-left"></i>
+                <span>Topup History</span>
+              </span>
+              <span id="historyTopupCountBadge" class="wallet-action-count">0 logs</span>
+            </a>
+
+            <a href="admin-withdraw-history.html" class="wallet-action-card">
+              <span class="wallet-action-left">
+                <i class="fa-solid fa-arrow-up-right"></i>
+                <span>Withdraw History</span>
+              </span>
+              <span id="historyWithdrawCountBadge" class="wallet-action-count">0 logs</span>
+            </a>
+
+            <a href="admin-wallet-history.html" class="wallet-action-card">
+              <span class="wallet-action-left">
+                <i class="fa-solid fa-list-check"></i>
+                <span>All Wallet History</span>
+              </span>
+              <span id="historyAllCountBadge" class="wallet-action-count">0 logs</span>
+            </a>
+          </div>
+        </section>
+
+        <section class="admin-status-bar">
+          <div class="status-item">
+            <span class="status-dot"></span>
+            <span>Firestore Wallet Guard Active</span>
+          </div>
+          <span id="lastSyncedText" class="status-time">Synced just now</span>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="admin-wallet.js"></script>
+</body>
+</html>

@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Help &amp; Support — Prompt Ghor</title>
+  <meta
+    name="description"
+    content="Find help guides and answers to common questions on Prompt Ghor—account creation, password reset, top-ups, star purchases, withdrawals, community conduct, and retention."
+  />
+  <link rel="stylesheet" href="./feed.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    .nav-left-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #headerMsgBtn,
+    #headerProfileBtn {
+      position: relative;
+      text-decoration: none;
+    }
+
+    #headerMsgBtn:hover,
+    #headerProfileBtn:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    #headerProfileBtn {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #headerProfileBtn .avatar-sm {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .side-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(5, 5, 9, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+    }
+
+    .side-drawer-backdrop.hidden {
+      display: none;
+    }
+
+    .side-drawer-panel {
+      width: 285px;
+      max-width: 82vw;
+      height: 100%;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .side-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .drawer-item-btn i {
+      width: 18px;
+      text-align: center;
+      color: var(--gold);
+    }
+
+    .drawer-item-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border);
+    }
+
+    .drawer-item-btn.active-link {
+      background: rgba(245, 176, 65, 0.12);
+      border-color: rgba(245, 176, 65, 0.35);
+      color: var(--gold);
+    }
+
+    .drawer-item-btn.danger-item {
+      color: #f87171;
+    }
+
+    .drawer-item-btn.danger-item i {
+      color: #f87171;
+    }
+
+    .drawer-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+
+    .help-hero-card,
+    .help-section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 12px;
+      scroll-margin-top: 76px;
+    }
+
+    .help-section-card.hidden {
+      display: none;
+    }
+
+    .help-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(245, 176, 65, 0.14);
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .help-hero-title {
+      margin: 0 0 8px;
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .help-p {
+      margin: 0 0 10px;
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: var(--text-main);
+    }
+
+    .help-muted {
+      margin: 0 0 10px;
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .help-section-title {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .help-toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .help-toc-link {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-decoration: none;
+      color: var(--text-main);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 9px;
+      transition: all 0.15s ease;
+    }
+
+    .help-toc-link:hover,
+    .help-toc-link.active-toc {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(245, 176, 65, 0.12);
+    }
+
+    .help-faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .help-faq-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .help-faq-q {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 0 0 5px;
+    }
+
+    .help-faq-a {
+      font-size: 0.83rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .help-filter-status {
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .help-filter-status.hidden {
+      display: none;
+    }
+
+    .help-clear-filter-btn {
+      background: rgba(245, 176, 65, 0.14);
+      border: 1px solid rgba(245, 176, 65, 0.35);
+      color: var(--gold);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .help-empty-state {
+      margin-top: 12px;
+      padding: 20px 16px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .help-empty-state.hidden {
+      display: none;
+    }
+
+    .help-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="fb-shell">
+    <!-- Top Navigation Bar -->
+    <header class="top-nav">
+      <div class="nav-left nav-left-group">
+        <button type="button" id="helpMenuBtn" class="btn-icon" title="Menu" aria-label="Open Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="index.html" class="brand">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Prompt Ghor</span>
+        </a>
+        <div class="nav-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input
+            id="helpSearchInput"
+            type="search"
+            placeholder="Search help (account, topup, star, withdraw)..."
+            aria-label="Search help topics"
+          />
+        </div>
+      </div>
+
+      <!-- Desktop Center Nav Links -->
+      <nav class="center-tabs" aria-label="Primary Navigation">
+        <a href="index.html" class="tab-btn" title="Home Feed">
+          <i class="fa-solid fa-house"></i>
+          <span>Feed</span>
+        </a>
+        <a href="saved.html" class="tab-btn" title="Saved Prompts">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="create.html" class="tab-btn plus-tab" title="Create Prompt">
+          <i class="fa-solid fa-plus"></i>
+          <span>Post</span>
+        </a>
+        <a href="notifications.html" class="tab-btn" title="Notifications">
+          <i class="fa-regular fa-bell"></i>
+          <span>Alerts</span>
+        </a>
+        <a href="profile.html" id="topProfileTab" class="tab-btn" title="My Profile">
+          <i class="fa-regular fa-user"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <!-- Right Auth Controls -->
+      <div class="nav-right">
+        <div id="guestActions" class="auth-buttons">
+          <a href="login.html" class="btn-outline">Log In</a>
+          <a href="signup.html" class="btn-gold">Sign Up</a>
+        </div>
+
+        <div id="userActions" class="user-menu hidden">
+          <span id="headerUserName" class="user-label hidden"></span>
+          <a href="messages.html" id="headerMsgBtn" class="btn-icon" title="Messages" aria-label="Messages">
+            <i class="fa-regular fa-comment-dots"></i>
+          </a>
+          <a href="profile.html" id="headerProfileBtn" class="btn-icon" title="My Profile" aria-label="My Profile" style="display:inline-flex;align-items:center;justify-content:center;">
+            <img id="headerAvatar" src="" alt="User avatar" class="avatar-sm hidden" />
+            <i class="fa-regular fa-user" id="headerProfileFallbackIcon"></i>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Side Drawer Matching App Menu -->
+    <aside id="helpSideDrawer" class="side-drawer-backdrop hidden" aria-label="Navigation Menu">
+      <div class="side-drawer-panel">
+        <div class="side-drawer-head">
+          <span class="brand">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Prompt Ghor</span>
+          </span>
+          <button type="button" id="closeHelpDrawerBtn" class="btn-icon" aria-label="Close Menu">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <a href="index.html?sort=for_you" class="drawer-item-btn">
+          <i class="fa-solid fa-fire"></i>
+          <span>For You</span>
+        </a>
+        <a href="saved.html" class="drawer-item-btn">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="star.html" class="drawer-item-btn">
+          <i class="fa-solid fa-star"></i>
+          <span>Star</span>
+        </a>
+        <a href="suggestions.html" class="drawer-item-btn">
+          <i class="fa-regular fa-lightbulb"></i>
+          <span>Suggestion</span>
+        </a>
+        <a href="settings.html" class="drawer-item-btn">
+          <i class="fa-solid fa-gear"></i>
+          <span>Setting</span>
+        </a>
+        <a href="verification.html" class="drawer-item-btn">
+          <i class="fa-solid fa-certificate"></i>
+          <span>Verification Badge</span>
+        </a>
+        <a href="personal-info.html" class="drawer-item-btn">
+          <i class="fa-regular fa-id-card"></i>
+          <span>Personal Information</span>
+        </a>
+        <a href="wallet.html" class="drawer-item-btn">
+          <i class="fa-solid fa-wallet"></i>
+          <span>Wallet</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <a href="help.html" class="drawer-item-btn active-link">
+          <i class="fa-regular fa-circle-question"></i>
+          <span>Help &amp; Support</span>
+        </a>
+        <a href="privacy.html" class="drawer-item-btn">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Privacy Policy</span>
+        </a>
+        <a href="terms.html" class="drawer-item-btn">
+          <i class="fa-regular fa-file-lines"></i>
+          <span>Terms of Service</span>
+        </a>
+        <a href="about.html" class="drawer-item-btn">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>About</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <button type="button" class="drawer-item-btn" id="drawerLogoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+        <a href="delete-account.html" class="drawer-item-btn danger-item" id="drawerDeleteAccountBtn">
+          <i class="fa-regular fa-trash-can"></i>
+          <span>Delete Account</span>
+        </a>
+      </div>
+    </aside>
+        <!-- Main Help Content -->
+    <main class="main-stream">
+      <!-- Mobile Search / Filter Bar -->
+      <div class="mobile-search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input
+          id="mobileHelpSearchInput"
+          type="search"
+          placeholder="Search help topics..."
+          aria-label="Search help topics"
+        />
+      </div>
+
+      <!-- Hero Summary Card -->
+      <section class="help-hero-card" data-help-topic="help support guide overview faq">
+        <span class="help-badge">
+          <i class="fa-regular fa-circle-question"></i>
+          <span>Support &amp; FAQ Center</span>
+        </span>
+        <h1 class="help-hero-title">Help &amp; Support</h1>
+        <p class="help-p">
+          Need quick answers about using <strong>Prompt Ghor</strong>? Browse common questions on account creation, password resets, top-ups, Star purchases, withdrawals, community conduct, and data retention.
+        </p>
+        <p class="help-muted">
+          Use the search bar above to filter sections by keyword, or jump straight to a topic below.
+        </p>
+
+        <nav class="help-toc" aria-label="Help Sections">
+          <a href="#sec-help-account" class="help-toc-link">1. Account &amp; Password</a>
+          <a href="#sec-help-topup-star" class="help-toc-link">2. Top-Up &amp; Star Purchase</a>
+          <a href="#sec-help-withdraw" class="help-toc-link">3. Withdrawals &amp; Liability</a>
+          <a href="#sec-help-prompts-conduct" class="help-toc-link">4. Prompts, Conduct &amp; Retention</a>
+          <a href="#sec-help-contact" class="help-toc-link">5. Policy &amp; Contact</a>
+        </nav>
+
+        <div id="helpFilterStatus" class="help-filter-status hidden" aria-live="polite">
+          <span id="helpFilterStatusText">Showing matching sections</span>
+          <button type="button" id="helpClearFilterBtn" class="help-clear-filter-btn">Clear Filter</button>
+        </div>
+      </section>
+
+      <!-- Section 1: Account & Password -->
+      <section id="sec-help-account" class="help-section-card" data-help-topic="account creation signup login password reset delete account security">
+        <h2 class="help-section-title">
+          <i class="fa-solid fa-user-gear"></i>
+          <span>1. Account &amp; Password Help</span>
+        </h2>
+        <div class="help-faq-list">
+          <div class="help-faq-item">
+            <h3 class="help-faq-q">How should I create my Prompt Ghor account?</h3>
+            <p class="help-faq-a">
+              Register using a valid email address, accurate details, and a strong password. Avoid fake/bot accounts or multiple accounts created to bypass rules.
+            </p>
+          </div>
+          <div class="help-faq-item">
+            <h3 class="help-faq-q">How do I send a password reset link?</h3>
+            <p class="help-faq-a">
+              Open <strong>Setting</strong> from the menu and click <strong>Send Reset Link</strong> while signed in with your email account. A popup confirmation will appear once the link is dispatched.
+            </p>
+          </div>
+          <div class="help-faq-item">
+            <h3 class="help-faq-q">Can I delete my account later?</h3>
+            <p class="help-faq-a">
+              Yes. You can go to <strong>Delete Account</strong> at the bottom of the side drawer to initiate account deletion.
+            </p>
+          </div>
+        </div>
+      </section>
+            <!-- Section 2: Top-Up & Star Purchase -->
+      <section id="sec-help-topup-star" class="help-section-card" data-help-topic="topup top up wrong number payment method bkash nagad star purchase minimum 1 dollar wallet">
+        <h2 class="help-section-title">
+          <i class="fa-solid fa-star"></i>
+          <span>2. Top-Up &amp; Star Purchase Help</span>
+        </h2>
+        <div class="help-faq-list">
+          <div class="help-faq-item">
+            <h3 class="help-faq-q">What happens if I send top-up money to a wrong number?</h3>
+            <p class="help-faq-a">
+              If you send top-up funds to a wrong number, that money <strong>will not be added</strong> to your balance. Always verify the official number before sending.
+            </p>
+          </div>
+          <div class="help-faq-item">
+            <h3 class="help-faq-q">Why is selecting the wrong payment method not accepted?</h3>
+            <p class="help-faq-a">
+              Your selected payment method must match how you sent the payment—for example, selecting <strong>bKash</strong> and sending via <strong>Nagad</strong> is not acceptable and will not be credited.
+            </p>
+          </div>
+          <div class="help-faq-item">
+            <h3 class="help-faq-q">What are the rules for buying Stars?</h3>
+            <p class="help-faq-a">
+              You must have balance in your <strong>Wallet</strong> to buy Stars, and the minimum Star purchase amount is <strong>$1.00</strong>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Withdrawals & Liability -->
+      <section id="sec-help-withdraw" class="help-section-card" data-help-topic="withdraw withdrawal wrong number payment method another number responsible liability">
+        <h2 class="help-section-title">
+          <i class="fa-solid fa-wallet"></i>
+          <span>3. Withdrawals &amp; Liability</span>
+        </h2>
+        <div class="help-faq-list">
+          <div class="help-faq-item">
+            <h3 class="help-faq-q">Who is responsible if I enter a wrong number on a withdrawal?</h3>
+            <p class="help-faq-a">
+              If you enter a wrong number, the <strong>Prompt Ghor team is not responsible</strong>. Always double-check your receiving details before submitting.
+            </p>
+          </div>
+          <div class="help-faq-item">
+            <h3 class="help-faq-q">Does Prompt Ghor cover wrong payment methods or money sent to another number?</h3>
+            <p class="help-faq-a">
+              No. If you choose the wrong payment method, if funds go to another number, or if any related issue happens, <strong>Prompt Ghor will never take responsibility</strong> for it.
+            </p>
+          </div>
+        </div>
+      </section>
+            <!-- Section 4: Prompts, Conduct & Retention -->
+      <section id="sec-help-prompts-conduct" class="help-section-card" data-help-topic="prompts saved feed bad behavior conduct retention 90 days three months">
+        <h2 class="help-section-title">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>4. Prompts, Conduct &amp; Retention</span>
+        </h2>
+        <div class="help-faq-list">
+          <div class="help-faq-item">
+            <h3 class="help-faq-q">How should members behave on Prompt Ghor?</h3>
+            <p class="help-faq-a">
+              <strong>Bad behavior toward anyone is not allowed.</strong> Keep comments, messages, and interactions respectful and free from harassment or abuse.
+            </p>
+          </div>
+          <div class="help-faq-item">
+            <h3 class="help-faq-q">How long are activity or history records kept?</h3>
+            <p class="help-faq-a">
+              Certain activity and history logs follow a maximum retention period of <strong>03 months (90 days)</strong>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: Policy & Contact -->
+      <section id="sec-help-contact" class="help-section-card" data-help-topic="contact support policy terms privacy about messages">
+        <h2 class="help-section-title">
+          <i class="fa-solid fa-life-ring"></i>
+          <span>5. Full Policies &amp; Support Links</span>
+        </h2>
+        <p class="help-muted">
+          For complete legal terms, data practices, and platform details, check the pages below:
+        </p>
+        <div class="help-actions-row">
+          <a href="terms.html" class="btn-gold" style="text-decoration:none;">
+            <i class="fa-regular fa-file-lines"></i>
+            <span>Terms of Service</span>
+          </a>
+          <a href="privacy.html" class="btn-outline" style="text-decoration:none;">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Privacy Policy</span>
+          </a>
+          <a href="about.html" class="btn-outline" style="text-decoration:none;">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>About</span>
+          </a>
+          <a href="messages.html" class="btn-outline" style="text-decoration:none;">
+            <i class="fa-regular fa-comment-dots"></i>
+            <span>Messages</span>
+          </a>
+        </div>
+      </section>
+
+      <div id="helpEmptyState" class="help-empty-state hidden">
+        No help sections match your search query. Try another keyword or click Clear Filter.
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <a href="index.html" class="bnav-btn">
+        <i class="fa-solid fa-house"></i>
+        <span>Feed</span>
+      </a>
+      <a href="saved.html" class="bnav-btn">
+        <i class="fa-regular fa-bookmark"></i>
+        <span>Saved</span>
+      </a>
+      <a href="create.html" class="bnav-btn plus-bnav" title="Create Prompt">
+        <span class="plus-circle"><i class="fa-solid fa-plus"></i></span>
+        <span>Post</span>
+      </a>
+      <a href="notifications.html" class="bnav-btn" title="Notifications">
+        <i class="fa-regular fa-bell"></i>
+        <span>Alerts</span>
+      </a>
+      <a href="profile.html" id="bottomProfileTab" class="bnav-btn">
+        <i class="fa-regular fa-user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script type="module" src="./help.js"></script>
+  <script type="module" src="./msg-badge.js"></script>
+</body>
+</html>

@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About — Prompt Ghor</title>
+  <meta
+    name="description"
+    content="Learn about Prompt Ghor—our mission, features, prompt sharing community, Stars and Wallet rules, data retention policy, and support channels."
+  />
+  <link rel="stylesheet" href="./feed.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    .nav-left-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #headerMsgBtn,
+    #headerProfileBtn {
+      position: relative;
+      text-decoration: none;
+    }
+
+    #headerMsgBtn:hover,
+    #headerProfileBtn:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    #headerProfileBtn {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #headerProfileBtn .avatar-sm {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .side-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(5, 5, 9, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+    }
+
+    .side-drawer-backdrop.hidden {
+      display: none;
+    }
+
+    .side-drawer-panel {
+      width: 285px;
+      max-width: 82vw;
+      height: 100%;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .side-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .drawer-item-btn i {
+      width: 18px;
+      text-align: center;
+      color: var(--gold);
+    }
+
+    .drawer-item-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border);
+    }
+
+    .drawer-item-btn.active-link {
+      background: rgba(245, 176, 65, 0.12);
+      border-color: rgba(245, 176, 65, 0.35);
+      color: var(--gold);
+    }
+
+    .drawer-item-btn.danger-item {
+      color: #f87171;
+    }
+
+    .drawer-item-btn.danger-item i {
+      color: #f87171;
+    }
+
+    .drawer-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+
+    .about-hero-card,
+    .about-section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 12px;
+      scroll-margin-top: 76px;
+    }
+
+    .about-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(245, 176, 65, 0.14);
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .about-hero-title {
+      margin: 0 0 8px;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .about-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .about-p {
+      margin: 0 0 10px;
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: var(--text-main);
+    }
+
+    .about-p:last-child {
+      margin-bottom: 0;
+    }
+
+    .about-muted {
+      margin: 0 0 10px;
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .about-section-title {
+      margin: 0 0 10px;
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .about-feature-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .about-feature-head {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .about-feature-head i {
+      color: var(--gold);
+    }
+
+    .about-feature-desc {
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .about-list {
+      margin: 8px 0 12px;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.87rem;
+      line-height: 1.6;
+      color: var(--text-main);
+    }
+
+    .about-callout {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(245, 176, 65, 0.08);
+      border: 1px solid rgba(245, 176, 65, 0.28);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--text-main);
+    }
+
+    .about-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .about-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="fb-shell">
+    <!-- Top Navigation Bar -->
+    <header class="top-nav">
+      <div class="nav-left nav-left-group">
+        <button type="button" id="aboutMenuBtn" class="btn-icon" title="Menu" aria-label="Open Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="index.html" class="brand">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Prompt Ghor</span>
+        </a>
+      </div>
+
+      <!-- Desktop Center Nav Links -->
+      <nav class="center-tabs" aria-label="Primary Navigation">
+        <a href="index.html" class="tab-btn" title="Home Feed">
+          <i class="fa-solid fa-house"></i>
+          <span>Feed</span>
+        </a>
+        <a href="saved.html" class="tab-btn" title="Saved Prompts">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="create.html" class="tab-btn plus-tab" title="Create Prompt">
+          <i class="fa-solid fa-plus"></i>
+          <span>Post</span>
+        </a>
+        <a href="notifications.html" class="tab-btn" title="Notifications">
+          <i class="fa-regular fa-bell"></i>
+          <span>Alerts</span>
+        </a>
+        <a href="profile.html" id="topProfileTab" class="tab-btn" title="My Profile">
+          <i class="fa-regular fa-user"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <!-- Right Auth Controls -->
+      <div class="nav-right">
+        <div id="guestActions" class="auth-buttons">
+          <a href="login.html" class="btn-outline">Log In</a>
+          <a href="signup.html" class="btn-gold">Sign Up</a>
+        </div>
+
+        <div id="userActions" class="user-menu hidden">
+          <span id="headerUserName" class="user-label hidden"></span>
+          <a href="messages.html" id="headerMsgBtn" class="btn-icon" title="Messages" aria-label="Messages">
+            <i class="fa-regular fa-comment-dots"></i>
+          </a>
+          <a href="profile.html" id="headerProfileBtn" class="btn-icon" title="My Profile" aria-label="My Profile" style="display:inline-flex;align-items:center;justify-content:center;">
+            <img id="headerAvatar" src="" alt="User avatar" class="avatar-sm hidden" />
+            <i class="fa-regular fa-user" id="headerProfileFallbackIcon"></i>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Side Drawer Matching App Menu -->
+    <aside id="aboutSideDrawer" class="side-drawer-backdrop hidden" aria-label="Navigation Menu">
+      <div class="side-drawer-panel">
+        <div class="side-drawer-head">
+          <span class="brand">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Prompt Ghor</span>
+          </span>
+          <button type="button" id="closeAboutDrawerBtn" class="btn-icon" aria-label="Close Menu">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <a href="index.html?sort=for_you" class="drawer-item-btn">
+          <i class="fa-solid fa-fire"></i>
+          <span>For You</span>
+        </a>
+        <a href="saved.html" class="drawer-item-btn">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="star.html" class="drawer-item-btn">
+          <i class="fa-solid fa-star"></i>
+          <span>Star</span>
+        </a>
+        <a href="suggestions.html" class="drawer-item-btn">
+          <i class="fa-regular fa-lightbulb"></i>
+          <span>Suggestion</span>
+        </a>
+        <a href="settings.html" class="drawer-item-btn">
+          <i class="fa-solid fa-gear"></i>
+          <span>Setting</span>
+        </a>
+        <a href="verification.html" class="drawer-item-btn">
+          <i class="fa-solid fa-certificate"></i>
+          <span>Verification Badge</span>
+        </a>
+        <a href="personal-info.html" class="drawer-item-btn">
+          <i class="fa-regular fa-id-card"></i>
+          <span>Personal Information</span>
+        </a>
+        <a href="wallet.html" class="drawer-item-btn">
+          <i class="fa-solid fa-wallet"></i>
+          <span>Wallet</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <a href="help.html" class="drawer-item-btn">
+          <i class="fa-regular fa-circle-question"></i>
+          <span>Help &amp; Support</span>
+        </a>
+        <a href="privacy.html" class="drawer-item-btn">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Privacy Policy</span>
+        </a>
+        <a href="terms.html" class="drawer-item-btn">
+          <i class="fa-regular fa-file-lines"></i>
+          <span>Terms of Service</span>
+        </a>
+        <a href="about.html" class="drawer-item-btn active-link">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>About</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <button type="button" class="drawer-item-btn" id="drawerLogoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+        <a href="delete-account.html" class="drawer-item-btn danger-item" id="drawerDeleteAccountBtn">
+          <i class="fa-regular fa-trash-can"></i>
+          <span>Delete Account</span>
+        </a>
+      </div>
+    </aside>
+        <!-- Main About Content -->
+    <main class="main-stream">
+      <section class="about-hero-card">
+        <span class="about-badge">
+          <i class="fa-solid fa-bolt"></i>
+          <span>About Prompt Ghor</span>
+        </span>
+        <h1 class="about-hero-title">Where Creators Share, Discover &amp; Grow with AI Prompts</h1>
+        <div class="about-meta-row">
+          <span><strong>Platform:</strong> Prompt Ghor</span>
+          <span><strong>Updated:</strong> December 20, 2026</span>
+          <span><strong>Focus:</strong> Prompts, Community &amp; Creator Economy</span>
+        </div>
+        <p class="about-p">
+          <strong>Prompt Ghor</strong> is a social prompt-sharing and discovery platform built for creators, prompt engineers, designers, writers, and everyday AI users. Our goal is to make high-quality prompts easy to publish, bookmark, explore, and appreciate in one clean, fast, and connected space.
+        </p>
+        <p class="about-muted">
+          Whether you are sharing creative prompts, saving useful workflows for later, sending Stars to support creators, or managing your wallet and activity logs, Prompt Ghor brings everyday tools together under clear rules.
+        </p>
+      </section>
+
+      <section class="about-section-card">
+        <h2 class="about-section-title">
+          <i class="fa-solid fa-bullseye"></i>
+          <span>Our Mission &amp; Vision</span>
+        </h2>
+        <p class="about-p">
+          Many great AI prompts get lost across scattered chats, notes, and social threads. <strong>Prompt Ghor</strong> gives creators a dedicated home to organize and showcase their work while helping others find practical prompts quickly.
+        </p>
+        <ul class="about-list">
+          <li>
+            <strong>Accessible Prompt Discovery:</strong> Browse recent and popular prompts, search topics, and bookmark favorites in <strong>Saved</strong> for fast reuse.
+          </li>
+          <li>
+            <strong>Creator Recognition:</strong> Support helpful creators through reactions, follows, comments, and Star gifting.
+          </li>
+          <li>
+            <strong>Clear &amp; Transparent Rules:</strong> Keep account usage, wallet/top-up/star/withdrawal operations, and retention policies straightforward and easy to read.
+          </li>
+        </ul>
+      </section>
+
+      <section class="about-section-card">
+        <h2 class="about-section-title">
+          <i class="fa-solid fa-cubes"></i>
+          <span>Key Platform Features</span>
+        </h2>
+        <p class="about-muted">
+          Explore the core tools built into Prompt Ghor:
+        </p>
+
+        <div class="about-grid">
+          <div class="about-feature-box">
+            <div class="about-feature-head">
+              <i class="fa-solid fa-house"></i>
+              <span>Prompt Feed &amp; Posting</span>
+            </div>
+            <p class="about-feature-desc">
+              Publish new prompts via <strong>Post</strong>, explore <strong>Feed</strong> or <strong>For You</strong>, react, comment, and save useful prompts to <strong>Saved</strong>.
+            </p>
+          </div>
+
+          <div class="about-feature-box">
+            <div class="about-feature-head">
+              <i class="fa-solid fa-star"></i>
+              <span>Stars &amp; Star History</span>
+            </div>
+            <p class="about-feature-desc">
+              Gift Stars to creators, buy Stars (minimum <strong>$1.00</strong> with wallet balance), and track status, held/deducted/refunded flow, and logs in <strong>Star History</strong>.
+            </p>
+          </div>
+
+          <div class="about-feature-box">
+            <div class="about-feature-head">
+              <i class="fa-solid fa-wallet"></i>
+              <span>Wallet &amp; Transactions</span>
+            </div>
+            <p class="about-feature-desc">
+              Manage top-ups, wallet balances, and withdrawal requests carefully following official payment method and number rules.
+            </p>
+          </div>
+
+          <div class="about-feature-box">
+            <div class="about-feature-head">
+              <i class="fa-regular fa-comment-dots"></i>
+              <span>Alerts, Messages &amp; Profile</span>
+            </div>
+            <p class="about-feature-desc">
+              Stay updated with <strong>Alerts</strong>, chat through <strong>Messages</strong>, customize behavior in <strong>Setting</strong>, and manage your <strong>Profile</strong>.
+            </p>
+          </div>
+        </div>
+      </section>
+            <section class="about-section-card">
+        <h2 class="about-section-title">
+          <i class="fa-solid fa-scale-balanced"></i>
+          <span>Core Rules &amp; Transparency Snapshot</span>
+        </h2>
+        <p class="about-p">
+          Using Prompt Ghor means following our core operational standards—full details are always available in our <strong>Terms of Service</strong> and <strong>Privacy Policy</strong>:
+        </p>
+        <ul class="about-list">
+          <li>
+            <strong>Account &amp; Conduct Standards:</strong> Use accurate account details, keep credentials safe, avoid fake/abusive accounts, and treat everyone with respect—bad behavior is not allowed.
+          </li>
+          <li>
+            <strong>Top-Up &amp; Star Purchase Rules:</strong> Sending top-up money to a wrong number or mismatched payment method (for example, selecting bKash and paying via Nagad) will not be credited/accepted. Star purchases require wallet balance and a <strong>$1.00</strong> minimum.
+          </li>
+          <li>
+            <strong>Withdrawal Disclaimer:</strong> If a wrong number or payment method is entered, funds go to another number, or related issues occur, Prompt Ghor and the Prompt Ghor team are not responsible and bear no liability.
+          </li>
+          <li>
+            <strong>03 Months / 90-Day Data Retention:</strong> Activity and history records are subject to a maximum retention window of <strong>03 months (90 days)</strong>.
+          </li>
+        </ul>
+
+        <div class="about-callout">
+          <strong>Need Full Details?</strong> Review our complete <strong>Terms of Service</strong> and <strong>Privacy Policy</strong> anytime before submitting top-ups, Star orders, or withdrawals.
+        </div>
+      </section>
+
+      <section class="about-section-card">
+        <h2 class="about-section-title">
+          <i class="fa-solid fa-compass"></i>
+          <span>Helpful Pages &amp; Resources</span>
+        </h2>
+        <p class="about-muted">
+          Jump directly to key documentation and account pages across Prompt Ghor:
+        </p>
+
+        <div class="about-actions-row">
+          <a href="help.html" class="btn-gold" style="text-decoration:none;">
+            <i class="fa-regular fa-circle-question"></i>
+            <span>Help &amp; Support</span>
+          </a>
+          <a href="terms.html" class="btn-outline" style="text-decoration:none;">
+            <i class="fa-regular fa-file-lines"></i>
+            <span>Terms of Service</span>
+          </a>
+          <a href="privacy.html" class="btn-outline" style="text-decoration:none;">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Privacy Policy</span>
+          </a>
+          <a href="settings.html" class="btn-outline" style="text-decoration:none;">
+            <i class="fa-solid fa-gear"></i>
+            <span>Settings</span>
+          </a>
+        </div>
+      </section>
+    </main>
+        <!-- Mobile Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <a href="index.html" class="bnav-btn">
+        <i class="fa-solid fa-house"></i>
+        <span>Feed</span>
+      </a>
+      <a href="saved.html" class="bnav-btn">
+        <i class="fa-regular fa-bookmark"></i>
+        <span>Saved</span>
+      </a>
+      <a href="create.html" class="bnav-btn plus-bnav" title="Create Prompt">
+        <span class="plus-circle"><i class="fa-solid fa-plus"></i></span>
+        <span>Post</span>
+      </a>
+      <a href="notifications.html" class="bnav-btn" title="Notifications">
+        <i class="fa-regular fa-bell"></i>
+        <span>Alerts</span>
+      </a>
+      <a href="profile.html" id="bottomProfileTab" class="bnav-btn">
+        <i class="fa-regular fa-user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script type="module" src="./about.js"></script>
+  <script type="module" src="./msg-badge.js"></script>
+</body>
+</html>

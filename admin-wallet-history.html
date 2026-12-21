@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Master Wallet &amp; Income Ledger — Prompt Ghor</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="admin.css" />
+  <style>
+    .admin-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .stat-sub-bdt {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--gold, #f5b041);
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .wh-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .wh-action-link-btn {
+      background: var(--bg-surface, #1d1d28);
+      color: var(--text-main, #fff);
+      border: 1px solid rgba(245, 176, 65, 0.35);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .wh-action-link-btn:hover {
+      border-color: var(--gold, #f5b041);
+      color: var(--gold, #f5b041);
+    }
+
+    .wh-panel {
+      margin-top: 14px;
+      background: var(--bg-card, #14141c);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .wh-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wh-section-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-main, #fff);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+    }
+
+    .wh-section-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted, #9ca3af);
+    }
+
+    .wh-monthly-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .wh-month-card {
+      background: var(--bg-surface, #1d1d28);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      text-align: left;
+      color: inherit;
+      font-family: inherit;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .wh-month-card:hover,
+    .wh-month-card.active {
+      border-color: var(--gold, #f5b041);
+      background: rgba(245, 176, 65, 0.07);
+    }
+
+    .wh-month-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .wh-month-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--gold, #f5b041);
+    }
+
+    .wh-month-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(74, 222, 128, 0.14);
+      color: #4ade80;
+    }
+
+    .wh-month-total {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main, #fff);
+    }
+
+    .wh-month-lines {
+      font-size: 0.75rem;
+      color: var(--text-muted, #9ca3af);
+      line-height: 1.45;
+    }
+
+    .wh-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wh-filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .wh-filter-btn {
+      background: var(--bg-surface, #1d1d28);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+      color: var(--text-main, #fff);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .wh-filter-btn.active,
+    .wh-filter-btn:hover {
+      border-color: var(--gold, #f5b041);
+      color: var(--gold, #f5b041);
+      background: rgba(245, 176, 65, 0.1);
+    }
+
+    .wh-date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--bg-surface, #1d1d28);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.09));
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .wh-date-inputs {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wh-date-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted, #9ca3af);
+      font-weight: 700;
+    }
+
+    .wh-date-input,
+    .wh-search-input {
+      background: var(--bg-card, #14141c);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+      border-radius: 10px;
+      padding: 8px 11px;
+      color: var(--text-main, #fff);
+      font-size: 0.82rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .wh-date-input:focus,
+    .wh-search-input:focus {
+      border-color: var(--gold, #f5b041);
+    }
+
+    .wh-search-input {
+      min-width: 220px;
+      background: var(--bg-surface, #1d1d28);
+    }
+
+    .wh-clear-date-btn {
+      background: var(--bg-card, #14141c);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+      color: var(--text-main, #fff);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .wh-clear-date-btn:hover {
+      border-color: var(--gold, #f5b041);
+      color: var(--gold, #f5b041);
+    }
+
+    .wh-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wh-item-card {
+      background: var(--bg-surface, #1d1d28);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wh-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wh-user-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wh-avatar-link {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--bg-card, #14141c);
+      border: 1px solid rgba(245, 176, 65, 0.35);
+      color: var(--gold, #f5b041);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      flex-shrink: 0;
+      font-weight: 800;
+    }
+
+    .wh-avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .wh-user-name-link {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-main, #fff);
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .wh-user-name-link:hover {
+      color: var(--gold, #f5b041);
+      text-decoration: underline;
+    }
+
+    .wh-user-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted, #9ca3af);
+      margin-top: 2px;
+    }
+
+    .wh-badges-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .wh-type-tag {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: rgba(245, 176, 65, 0.16);
+      color: var(--gold, #f5b041);
+      text-transform: uppercase;
+    }
+
+    .wh-status-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .wh-status-pill.approved {
+      background: rgba(74, 222, 128, 0.16);
+      color: #4ade80;
+    }
+
+    .wh-status-pill.rejected {
+      background: rgba(248, 113, 113, 0.16);
+      color: #f87171;
+    }
+
+    .wh-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      background: var(--bg-card, #14141c);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.06));
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+    }
+
+    .wh-meta-label {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-muted, #9ca3af);
+    }
+
+    .wh-meta-val {
+      font-weight: 700;
+      color: var(--text-main, #fff);
+      word-break: break-word;
+    }
+
+    .wh-meta-val.gold {
+      color: var(--gold, #f5b041);
+      font-weight: 800;
+    }
+
+    .wh-status-msg {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--gold, #f5b041);
+      min-height: 18px;
+    }
+
+    .wh-status-msg.error {
+      color: #f87171;
+    }
+
+    .wh-status-msg.success {
+      color: #4ade80;
+    }
+
+    .wh-empty-box {
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px dashed var(--border, rgba(255, 255, 255, 0.14));
+      color: var(--text-muted, #9ca3af);
+      font-size: 0.86rem;
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .admin-stats-grid,
+      .wh-monthly-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .wh-meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 540px) {
+      .admin-stats-grid,
+      .wh-monthly-grid,
+      .wh-meta-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .wh-search-input {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-page">
+    <header class="admin-topbar">
+      <div class="admin-brand-wrap">
+        <a href="admin.html" class="admin-brand">
+          <span class="brand-badge-icon"><i class="fa-solid fa-bolt"></i></span>
+          <span>Prompt Ghor</span>
+        </a>
+        <span class="admin-role-tag"><i class="fa-solid fa-crown"></i> SUPER ADMIN</span>
+      </div>
+
+      <div class="admin-top-actions">
+        <div id="adminProfileChip" class="admin-profile-chip hidden">
+          <i class="fa-solid fa-user-shield"></i>
+          <span id="adminDisplayName">Admin</span>
+        </div>
+        <a href="index.html" class="admin-link-btn" title="Open Main Site">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          <span>View Site</span>
+        </a>
+        <button type="button" id="adminLogoutBtn" class="admin-logout-btn" title="Sign Out">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="admin-subnav" aria-label="Admin Navigation">
+      <a href="admin.html" class="admin-nav-btn">
+        <i class="fa-solid fa-gauge-high"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="post-manage.html" class="admin-nav-btn">
+        <i class="fa-solid fa-layer-group"></i>
+        <span>Post Manage</span>
+        <span id="navPostsBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="user.html" class="admin-nav-btn">
+        <i class="fa-solid fa-users-gear"></i>
+        <span>Users &amp; Roles</span>
+        <span id="navUsersBadge" class="nav-count-pill">0</span>
+      </a>
+      <a href="admin-wallet.html" class="admin-nav-btn active">
+        <i class="fa-solid fa-wallet"></i>
+        <span>Admin Wallet</span>
+        <span id="navWalletBadge" class="nav-count-pill">0</span>
+      </a>
+      <button type="button" id="refreshWalletHistoryBtn" class="admin-nav-btn refresh-btn">
+        <i class="fa-solid fa-rotate-right"></i>
+        <span>Refresh</span>
+      </button>
+    </nav>
+
+    <main class="admin-main">
+      <div id="adminGuardBox" class="admin-guard-box">
+        <i class="fa-solid fa-shield-halved"></i>
+        <h2>Verifying Admin Authority...</h2>
+        <p>Checking Firestore role permissions for master wallet ledger.</p>
+      </div>
+
+      <div id="adminContent" class="admin-content hidden">
+        <section class="admin-hero-banner">
+          <div>
+            <span class="hero-kicker">Permanent Ledger &amp; Monthly Income</span>
+            <h1>Master Wallet History</h1>
+            <p class="admin-sub">Lifetime approved Top-up, Star Purchase &amp; Withdraw totals backed by <code>statsSummary/platformLedger</code>—safe even after 90-day log cleanup.</p>
+          </div>
+          <div class="wh-header-actions">
+            <a href="admin-wallet.html" class="wh-action-link-btn">
+              <i class="fa-solid fa-wallet"></i>
+              <span>Admin Wallet</span>
+            </a>
+            <a href="topup-history.html" class="wh-action-link-btn">
+              <i class="fa-solid fa-arrow-down"></i>
+              <span>Topup History</span>
+            </a>
+            <a href="withdraw-history.html" class="wh-action-link-btn">
+              <i class="fa-solid fa-arrow-up"></i>
+              <span>Withdraw History</span>
+            </a>
+            <a href="star-history.html" class="wh-action-link-btn">
+              <i class="fa-solid fa-star"></i>
+              <span>Star History</span>
+            </a>
+          </div>
+        </section>
+
+        <section class="admin-stats-grid" aria-label="Lifetime Ledger Summary">
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Total Approved Top-up</span>
+              <span class="stat-icon"><i class="fa-solid fa-coins"></i></span>
+            </div>
+            <strong id="whLedgerTopupUsd" class="stat-num">$0.00</strong>
+            <span id="whLedgerTopupBdt" class="stat-sub-bdt">0 BDT • 0 approved</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Total Star Purchase</span>
+              <span class="stat-icon"><i class="fa-solid fa-star"></i></span>
+            </div>
+            <strong id="whLedgerStarUsd" class="stat-num">$0.00</strong>
+            <span id="whLedgerStarBdt" class="stat-sub-bdt">0 BDT • ⭐ 0 stars</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Total Approved Withdraw</span>
+              <span class="stat-icon"><i class="fa-solid fa-money-bill-transfer"></i></span>
+            </div>
+            <strong id="whLedgerWithdrawUsd" class="stat-num">$0.00</strong>
+            <span id="whLedgerWithdrawBdt" class="stat-sub-bdt">0 BDT • 0 payouts</span>
+          </div>
+
+          <div class="admin-stat-card">
+            <div class="stat-top">
+              <span class="stat-title">Gross Inflow (Top-up + Star)</span>
+              <span class="stat-icon"><i class="fa-solid fa-chart-line"></i></span>
+            </div>
+            <strong id="whGrossIncomeUsd" class="stat-num">$0.00</strong>
+            <span id="whGrossIncomeBdt" class="stat-sub-bdt">Net after withdraw: $0.00</span>
+          </div>
+        </section>
+
+        <section class="wh-panel" aria-label="Monthly Income Breakdown">
+          <div class="wh-section-head">
+            <h2 class="wh-section-title">
+              <i class="fa-solid fa-calendar-days"></i>
+              <span>Monthly Income &amp; Activity Breakdown</span>
+            </h2>
+            <span id="whSelectedMonthHint" class="wh-section-sub">Click a month card to filter logs by that month</span>
+          </div>
+
+          <div id="whMonthlyGrid" class="wh-monthly-grid">
+            <div class="wh-empty-box">Calculating monthly totals...</div>
+          </div>
+        </section>
+
+        <section class="wh-panel" aria-label="Filtered Wallet & Star Logs">
+          <div class="wh-toolbar">
+            <div class="wh-filter-group" id="whTypeFilterGroup">
+              <button type="button" class="wh-filter-btn active" data-type="all">All Logs</button>
+              <button type="button" class="wh-filter-btn" data-type="topup">Top-up</button>
+              <button type="button" class="wh-filter-btn" data-type="star">Star Purchase</button>
+              <button type="button" class="wh-filter-btn" data-type="withdraw">Withdraw</button>
+            </div>
+
+            <div class="wh-filter-group" id="whStatusFilterGroup">
+              <button type="button" class="wh-filter-btn active" data-status="all">All Status</button>
+              <button type="button" class="wh-filter-btn" data-status="approved">Approved</button>
+              <button type="button" class="wh-filter-btn" data-status="rejected">Rejected</button>
+            </div>
+
+            <input
+              type="search"
+              id="whSearchInput"
+              class="wh-search-input"
+              placeholder="Search user, UID, TrxID, account or method..."
+            />
+          </div>
+
+          <div class="wh-date-row" aria-label="Date Range Filter">
+            <div class="wh-date-inputs">
+              <label class="wh-date-field">
+                <span>From:</span>
+                <input type="date" id="whFromDate" class="wh-date-input" />
+              </label>
+              <label class="wh-date-field">
+                <span>To:</span>
+                <input type="date" id="whToDate" class="wh-date-input" />
+              </label>
+              <button type="button" id="whClearFiltersBtn" class="wh-clear-date-btn">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>Reset Filters</span>
+              </button>
+            </div>
+
+            <span id="whFilteredSummaryText" class="wh-section-sub">Showing 0 records</span>
+          </div>
+
+          <div id="whStatusMsg" class="wh-status-msg" role="status" aria-live="polite"></div>
+
+          <div id="whLogsList" class="wh-list">
+            <div class="wh-empty-box">Loading wallet &amp; star records...</div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="admin-wallet-history.js"></script>
+</body>
+</html>

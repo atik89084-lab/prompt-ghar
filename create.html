@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Post — Prompt Ghor</title>
+  <link rel="stylesheet" href="./feed.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    .nav-left-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #headerMsgBtn,
+    #headerProfileBtn {
+      position: relative;
+      text-decoration: none;
+    }
+
+    #headerMsgBtn:hover,
+    #headerProfileBtn:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    #headerProfileBtn {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #headerProfileBtn .avatar-sm {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .side-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(5, 5, 9, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+    }
+
+    .side-drawer-backdrop.hidden {
+      display: none;
+    }
+
+    .side-drawer-panel {
+      width: 285px;
+      max-width: 82vw;
+      height: 100%;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .side-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .drawer-item-btn i {
+      width: 18px;
+      text-align: center;
+      color: var(--gold);
+    }
+
+    .drawer-item-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border);
+    }
+
+    .drawer-item-btn.danger-item {
+      color: #f87171;
+    }
+
+    .drawer-item-btn.danger-item i {
+      color: #f87171;
+    }
+
+    .drawer-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+
+    @keyframes studioPulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.06);
+        opacity: 0.72;
+      }
+    }
+    @keyframes progressSweep {
+      0% {
+        transform: translateX(-100%);
+      }
+      100% {
+        transform: translateX(320%);
+      }
+    }
+    @keyframes postSuccessPop {
+      0% {
+        opacity: 0;
+        transform: translateY(8px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .studio-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(25, 25, 35, 0.96) 0%, rgba(17, 17, 24, 0.98) 100%);
+      border: 1px solid rgba(245, 176, 65, 0.22);
+      border-radius: 18px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+      overflow: hidden;
+      animation: fadeUp 0.35s ease both;
+    }
+    .studio-card.publishing {
+      border-color: rgba(245, 176, 65, 0.55);
+      box-shadow: 0 20px 48px rgba(245, 176, 65, 0.14);
+    }
+    .studio-card.published {
+      border-color: rgba(52, 211, 153, 0.55);
+      animation: postSuccessPop 0.32s ease both;
+    }
+    .publish-progress-track {
+      position: relative;
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .studio-card.publishing .publish-progress-track {
+      opacity: 1;
+    }
+    .publish-progress-bar {
+      width: 35%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, #f5b041, #ffd685, transparent);
+      animation: progressSweep 1.1s ease-in-out infinite;
+    }
+    .studio-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.015);
+    }
+    .studio-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: var(--text-main);
+    }
+    .studio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(245, 176, 65, 0.32);
+      color: var(--gold);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .studio-author-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px 4px;
+    }
+    .studio-author-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .studio-avatar {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      border-radius: 50%;
+      background: var(--gold-soft);
+      border: 1.5px solid rgba(245, 176, 65, 0.48);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      overflow: hidden;
+    }
+    .studio-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .studio-author-name {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .studio-author-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .studio-form {
+      padding: 14px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .studio-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .studio-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+    .studio-input,
+    .studio-textarea {
+      width: 100%;
+      background: #1c1c26;
+      border: 1px solid #2d2d3d;
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .studio-input:focus,
+    .studio-textarea:focus {
+      border-color: var(--gold);
+      background: #20202c;
+      box-shadow: 0 0 0 3px rgba(245, 176, 65, 0.14);
+    }
+    .studio-prompt-area {
+      min-height: 132px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      border-left: 3px solid var(--gold);
+    }
+    .studio-notes-area {
+      min-height: 76px;
+      resize: vertical;
+      font-size: 0.86rem;
+    }
+    .studio-media-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 13px;
+      background: #13131b;
+      border: 1px solid var(--border);
+    }
+    .studio-media-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .studio-media-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .media-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(245, 176, 65, 0.35);
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .media-chip-btn:hover {
+      background: rgba(245, 176, 65, 0.24);
+      transform: translateY(-1px);
+    }
+    .studio-preview {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #101016;
+      animation: fadeUp 0.25s ease both;
+    }
+    .studio-preview img,
+    .studio-preview video {
+      width: 100%;
+      max-height: 340px;
+      object-fit: cover;
+      display: block;
+    }
+    .studio-remove-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(9, 9, 13, 0.84);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+    .studio-remove-btn:hover {
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+    .studio-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .studio-status-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 20px;
+    }
+    .status-pulse-icon {
+      color: var(--gold);
+      font-size: 0.9rem;
+      animation: studioPulse 1.1s ease-in-out infinite;
+    }
+    .status-pulse-icon.success {
+      animation: none;
+      color: var(--success);
+    }
+    .status-pulse-icon.error {
+      animation: none;
+      color: var(--danger);
+    }
+    #headerMsgBtn {
+      position: relative;
+      text-decoration: none;
+    }
+    #headerMsgBtn:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+    .msg-nav-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #111115;
+      font-size: 0.66rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      border: 1.5px solid var(--bg-surface);
+    }
+    @media (max-width: 560px) {
+      .studio-media-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .studio-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .studio-footer .action-group {
+        justify-content: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="fb-shell">
+    <header class="top-nav">
+      <div class="nav-left nav-left-group">
+        <button type="button" id="createMenuBtn" class="btn-icon" title="Menu" aria-label="Open Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="index.html" class="brand">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Prompt Ghor</span>
+        </a>
+      </div>
+
+      <nav class="center-tabs" aria-label="Primary Navigation">
+        <a href="index.html" class="tab-btn" title="Home Feed">
+          <i class="fa-solid fa-house"></i>
+          <span>Feed</span>
+        </a>
+        <a href="saved.html" class="tab-btn" title="Saved Prompts">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="create.html" class="tab-btn plus-tab active" title="Create Prompt">
+          <i class="fa-solid fa-plus"></i>
+          <span>Post</span>
+        </a>
+        <a href="notifications.html" class="tab-btn" title="Notifications">
+          <i class="fa-regular fa-bell"></i>
+          <span>Alerts</span>
+        </a>
+        <a href="profile.html" id="topProfileTab" class="tab-btn" title="My Profile">
+          <i class="fa-regular fa-user"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <div class="nav-right">
+        <div id="guestActions" class="auth-buttons hidden">
+          <a href="login.html" class="btn-outline">Log In</a>
+          <a href="signup.html" class="btn-gold">Sign Up</a>
+        </div>
+
+        <div id="userActions" class="user-menu hidden">
+          <span id="headerUserName" class="user-label hidden"></span>
+          <a href="messages.html" id="headerMsgBtn" class="btn-icon" title="Messages" aria-label="Messages">
+            <i class="fa-regular fa-comment-dots"></i>
+          </a>
+          <a href="profile.html" id="headerProfileBtn" class="btn-icon" title="My Profile" aria-label="My Profile" style="display:inline-flex;align-items:center;justify-content:center;">
+            <img id="headerAvatar" src="" alt="User avatar" class="avatar-sm hidden" />
+            <i class="fa-regular fa-user" id="headerProfileFallbackIcon"></i>
+          </a>
+          <button id="logoutBtn" type="button" class="btn-icon hidden" title="Log Out" aria-label="Log Out">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <aside id="createSideDrawer" class="side-drawer-backdrop hidden" aria-label="Create Post Menu">
+      <div class="side-drawer-panel">
+        <div class="side-drawer-head">
+          <span class="brand">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Prompt Ghor</span>
+          </span>
+          <button type="button" id="closeCreateDrawerBtn" class="btn-icon" aria-label="Close Menu">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <a href="index.html?sort=for_you" class="drawer-item-btn">
+          <i class="fa-solid fa-fire"></i>
+          <span>For You</span>
+        </a>
+        <a href="saved.html" class="drawer-item-btn">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="star.html" class="drawer-item-btn">
+          <i class="fa-solid fa-star"></i>
+          <span>Star</span>
+        </a>
+        <a href="suggestions.html" class="drawer-item-btn">
+          <i class="fa-regular fa-lightbulb"></i>
+          <span>Suggestion</span>
+        </a>
+        <a href="settings.html" class="drawer-item-btn">
+          <i class="fa-solid fa-gear"></i>
+          <span>Setting</span>
+        </a>
+        <a href="verification.html" class="drawer-item-btn">
+          <i class="fa-solid fa-certificate"></i>
+          <span>Verification Badge</span>
+        </a>
+        <a href="personal-info.html" class="drawer-item-btn">
+          <i class="fa-regular fa-id-card"></i>
+          <span>Personal Information</span>
+        </a>
+        <a href="wallet.html" class="drawer-item-btn">
+          <i class="fa-solid fa-wallet"></i>
+          <span>Wallet</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <a href="help.html" class="drawer-item-btn">
+          <i class="fa-regular fa-circle-question"></i>
+          <span>Help &amp; Support</span>
+        </a>
+        <a href="privacy.html" class="drawer-item-btn">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Privacy Policy</span>
+        </a>
+        <a href="terms.html" class="drawer-item-btn">
+          <i class="fa-regular fa-file-lines"></i>
+          <span>Terms of Service</span>
+        </a>
+        <a href="about.html" class="drawer-item-btn">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>About</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <button type="button" class="drawer-item-btn" id="drawerLogoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+        <a href="delete-account.html" class="drawer-item-btn danger-item" id="drawerDeleteAccountBtn">
+          <i class="fa-regular fa-trash-can"></i>
+          <span>Delete Account</span>
+        </a>
+      </div>
+    </aside>
+    <main class="main-stream">
+      <section id="studioCard" class="studio-card">
+        <div class="publish-progress-track" aria-hidden="true">
+          <div class="publish-progress-bar"></div>
+        </div>
+
+        <div class="studio-topbar">
+          <h1 class="studio-title">Create Prompt Post</h1>
+          <span class="studio-pill">
+            <i class="fa-solid fa-sparkles"></i>
+            <span>Community Share</span>
+          </span>
+        </div>
+
+        <div class="studio-author-strip">
+          <div class="studio-author-left">
+            <div id="studioAvatar" class="studio-avatar">
+              <i class="fa-solid fa-user"></i>
+            </div>
+            <div>
+              <div id="studioAuthorName" class="studio-author-name">Member</div>
+              <div class="studio-author-sub">Posting to Prompt Ghor Feed</div>
+            </div>
+          </div>
+          <a href="index.html" class="btn-outline">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Feed</span>
+          </a>
+        </div>
+
+        <form id="createPromptForm" class="studio-form" novalidate>
+          <div class="studio-field">
+            <label for="createTitle" class="studio-label">Headline</label>
+            <input
+              id="createTitle"
+              class="studio-input"
+              type="text"
+              placeholder="Give your prompt post a clear title..."
+              maxlength="120"
+              required
+            />
+          </div>
+
+          <div class="studio-field">
+            <label for="createModel" class="studio-label">AI Tool / Model (Optional)</label>
+            <input
+              id="createModel"
+              class="studio-input"
+              type="text"
+              placeholder="e.g., ChatGPT, Claude, Midjourney, Runway"
+              maxlength="80"
+            />
+          </div>
+
+          <div class="studio-field">
+            <label for="createBody" class="studio-label">Prompt</label>
+            <textarea
+              id="createBody"
+              class="studio-textarea studio-prompt-area"
+              placeholder="Write or paste your prompt here..."
+              required
+            ></textarea>
+          </div>
+
+          <div class="studio-field">
+            <label for="createNotes" class="studio-label">Creator Notes (Optional)</label>
+            <textarea
+              id="createNotes"
+              class="studio-textarea studio-notes-area"
+              placeholder="Share aspect ratio, settings, or tips..."
+            ></textarea>
+          </div>
+
+          <div class="studio-media-bar">
+            <span class="studio-media-label">Add output media</span>
+            <div class="studio-media-actions">
+              <label for="createImageInput" class="media-chip-btn">
+                <i class="fa-regular fa-image"></i>
+                <span>Photo</span>
+              </label>
+              <label for="createVideoInput" class="media-chip-btn">
+                <i class="fa-solid fa-video"></i>
+                <span>Video</span>
+              </label>
+            </div>
+          </div>
+
+          <input id="createImageInput" type="file" accept="image/*" class="hidden" />
+          <input id="createVideoInput" type="file" accept="video/*" class="hidden" />
+
+          <div id="createPreviewWrap" class="studio-preview hidden">
+            <img id="createImagePreview" src="" alt="Selected image preview" class="hidden" />
+            <video id="createVideoPreview" src="" controls class="hidden"></video>
+            <button type="button" id="createRemoveMediaBtn" class="studio-remove-btn" aria-label="Remove media">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <div class="studio-footer">
+            <div class="studio-status-wrap">
+              <i id="createStatusIcon" class="fa-solid fa-circle-notch fa-spin status-pulse-icon hidden"></i>
+              <span id="createStatus" class="status-text" role="status" aria-live="polite"></span>
+            </div>
+            <div class="action-group">
+              <a href="index.html" class="btn-outline">Cancel</a>
+              <button type="submit" id="createPublishBtn" class="btn-gold">
+                <i id="createPublishIcon" class="fa-solid fa-paper-plane"></i>
+                <span id="createPublishLabel">Publish Post</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <a href="index.html" class="bnav-btn">
+        <i class="fa-solid fa-house"></i>
+        <span>Feed</span>
+      </a>
+      <a href="saved.html" class="bnav-btn">
+        <i class="fa-regular fa-bookmark"></i>
+        <span>Saved</span>
+      </a>
+      <a href="create.html" class="bnav-btn plus-bnav active" title="Create Prompt">
+        <span class="plus-circle"><i class="fa-solid fa-plus"></i></span>
+        <span>Post</span>
+      </a>
+      <a href="notifications.html" class="bnav-btn" title="Notifications">
+        <i class="fa-regular fa-bell"></i>
+        <span>Alerts</span>
+      </a>
+      <a href="profile.html" id="bottomProfileTab" class="bnav-btn">
+        <i class="fa-regular fa-user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const menuBtn = document.getElementById("createMenuBtn");
+      const drawer = document.getElementById("createSideDrawer");
+      const closeDrawerBtn = document.getElementById("closeCreateDrawerBtn");
+
+      function openDrawer() {
+        drawer?.classList.remove("hidden");
+      }
+
+      function closeDrawer() {
+        drawer?.classList.add("hidden");
+      }
+
+      menuBtn?.addEventListener("click", openDrawer);
+      closeDrawerBtn?.addEventListener("click", closeDrawer);
+      drawer?.addEventListener("click", (e) => {
+        if (e.target === drawer) closeDrawer();
+      });
+    })();
+  </script>
+  <script type="module">
+    import { watchAuth, logoutUser } from "./auth.js";
+    import { db } from "./firebase-config.js";
+    import { doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const avatarEl = document.getElementById("headerAvatar");
+    const fallbackIcon = document.getElementById("headerProfileFallbackIcon");
+    const guestActions = document.getElementById("guestActions");
+    const userActions = document.getElementById("userActions");
+    const drawerLogoutBtn = document.getElementById("drawerLogoutBtn");
+    let unsubUser = null;
+
+    function paintAvatar(photoUrl) {
+      if (!avatarEl) return;
+      if (photoUrl) {
+        avatarEl.src = photoUrl;
+        avatarEl.classList.remove("hidden");
+        fallbackIcon?.classList.add("hidden");
+      } else {
+        avatarEl.src = "";
+        avatarEl.classList.add("hidden");
+        fallbackIcon?.classList.remove("hidden");
+      }
+    }
+
+    drawerLogoutBtn?.addEventListener("click", async () => {
+      try {
+        await logoutUser();
+        window.location.href = "login.html";
+      } catch (err) {
+        console.error("Logout failed:", err);
+      }
+    });
+
+    watchAuth((user) => {
+      if (typeof unsubUser === "function") {
+        unsubUser();
+        unsubUser = null;
+      }
+      if (!user) {
+        guestActions?.classList.remove("hidden");
+        userActions?.classList.add("hidden");
+        paintAvatar("");
+        return;
+      }
+      guestActions?.classList.add("hidden");
+      userActions?.classList.remove("hidden");
+      paintAvatar(user.photoURL || "");
+      unsubUser = onSnapshot(doc(db, "users", user.uid), (snap) => {
+        const data = snap.exists() ? snap.data() || {} : {};
+        paintAvatar(data.photo || data.photoURL || user.photoURL || "");
+      });
+    });
+  </script>
+  <script type="module" src="./create.js"></script>
+  <script type="module" src="./msg-badge.js"></script>
+</body>
+</html>

@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Information — Prompt Ghor</title>
+  <meta
+    name="description"
+    content="Edit your Display Name, Username, Bio, Website Link, Phone Number, Country, Gender, and upload your profile photo on Prompt Ghor."
+  />
+  <link rel="stylesheet" href="./feed.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    .nav-left-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #headerMsgBtn,
+    #headerProfileBtn {
+      position: relative;
+      text-decoration: none;
+    }
+
+    #headerMsgBtn:hover,
+    #headerProfileBtn:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    #headerProfileBtn {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #headerProfileBtn .avatar-sm {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .side-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(5, 5, 9, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+    }
+
+    .side-drawer-backdrop.hidden {
+      display: none;
+    }
+
+    .side-drawer-panel {
+      width: 285px;
+      max-width: 82vw;
+      height: 100%;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .side-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .drawer-item-btn i {
+      width: 18px;
+      text-align: center;
+      color: var(--gold);
+    }
+
+    .drawer-item-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border);
+    }
+
+    .drawer-item-btn.active-link {
+      background: rgba(245, 176, 65, 0.12);
+      border-color: rgba(245, 176, 65, 0.35);
+      color: var(--gold);
+    }
+
+    .drawer-item-btn.danger-item {
+      color: #f87171;
+    }
+
+    .drawer-item-btn.danger-item i {
+      color: #f87171;
+    }
+
+    .drawer-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+
+    .pinfo-wrap {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pinfo-editor-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .pinfo-photo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .pinfo-upload-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .pinfo-upload-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .pinfo-upload-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .pinfo-avatar-preview {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 1px solid rgba(245, 176, 65, 0.45);
+      color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 800;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .pinfo-avatar-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .pinfo-field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .pinfo-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .pinfo-input,
+    .pinfo-select,
+    .pinfo-textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-family: inherit;
+      box-sizing: border-box;
+    }
+
+    .pinfo-input:focus,
+    .pinfo-select:focus,
+    .pinfo-textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .pinfo-input:disabled,
+    .pinfo-select:disabled,
+    .pinfo-textarea:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .pinfo-textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .pinfo-note {
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    .pinfo-btn-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .pinfo-save-btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--gold);
+      background: var(--gold);
+      color: #111115;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .pinfo-save-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .pinfo-cancel-btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .pinfo-cancel-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .pinfo-status {
+      font-size: 0.82rem;
+      font-weight: 700;
+      min-height: 18px;
+    }
+
+    .pinfo-status.ok {
+      color: #4ade80;
+    }
+
+    .pinfo-status.err {
+      color: #f87171;
+    }
+  </style>
+</head>
+<body>
+  <div class="fb-shell">
+    <!-- Top Navigation Bar -->
+    <header class="top-nav">
+      <div class="nav-left nav-left-group">
+        <button type="button" id="pinfoMenuBtn" class="btn-icon" title="Menu" aria-label="Open Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="index.html" class="brand">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Prompt Ghor</span>
+        </a>
+      </div>
+
+      <!-- Desktop Center Nav Links -->
+      <nav class="center-tabs" aria-label="Primary Navigation">
+        <a href="index.html" class="tab-btn" title="Home Feed">
+          <i class="fa-solid fa-house"></i>
+          <span>Feed</span>
+        </a>
+        <a href="saved.html" class="tab-btn" title="Saved Prompts">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="create.html" class="tab-btn plus-tab" title="Create Prompt">
+          <i class="fa-solid fa-plus"></i>
+          <span>Post</span>
+        </a>
+        <a href="notifications.html" class="tab-btn" title="Notifications">
+          <i class="fa-regular fa-bell"></i>
+          <span>Alerts</span>
+        </a>
+        <a href="profile.html" id="topProfileTab" class="tab-btn" title="My Profile">
+          <i class="fa-regular fa-user"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <!-- Right Auth Controls -->
+      <div class="nav-right">
+        <div id="guestActions" class="auth-buttons">
+          <a href="login.html" class="btn-outline">Log In</a>
+          <a href="signup.html" class="btn-gold">Sign Up</a>
+        </div>
+
+        <div id="userActions" class="user-menu hidden">
+          <span id="headerUserName" class="user-label hidden"></span>
+          <a href="messages.html" id="headerMsgBtn" class="btn-icon" title="Messages" aria-label="Messages">
+            <i class="fa-regular fa-comment-dots"></i>
+          </a>
+          <a href="profile.html" id="headerProfileBtn" class="btn-icon" title="My Profile" aria-label="My Profile" style="display:inline-flex;align-items:center;justify-content:center;">
+            <img id="headerAvatar" src="" alt="User avatar" class="avatar-sm hidden" />
+            <i class="fa-regular fa-user" id="headerProfileFallbackIcon"></i>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Side Drawer Matching App Menu -->
+    <aside id="pinfoSideDrawer" class="side-drawer-backdrop hidden" aria-label="Navigation Menu">
+      <div class="side-drawer-panel">
+        <div class="side-drawer-head">
+          <span class="brand">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Prompt Ghor</span>
+          </span>
+          <button type="button" id="closePinfoDrawerBtn" class="btn-icon" aria-label="Close Menu">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <a href="index.html?sort=for_you" class="drawer-item-btn">
+          <i class="fa-solid fa-fire"></i>
+          <span>For You</span>
+        </a>
+        <a href="saved.html" class="drawer-item-btn">
+          <i class="fa-regular fa-bookmark"></i>
+          <span>Saved</span>
+        </a>
+        <a href="star.html" class="drawer-item-btn">
+          <i class="fa-solid fa-star"></i>
+          <span>Star</span>
+        </a>
+        <a href="suggestions.html" class="drawer-item-btn">
+          <i class="fa-regular fa-lightbulb"></i>
+          <span>Suggestion</span>
+        </a>
+        <a href="settings.html" class="drawer-item-btn">
+          <i class="fa-solid fa-gear"></i>
+          <span>Setting</span>
+        </a>
+        <a href="verification.html" class="drawer-item-btn">
+          <i class="fa-solid fa-certificate"></i>
+          <span>Verification Badge</span>
+        </a>
+        <a href="personal-info.html" class="drawer-item-btn active-link">
+          <i class="fa-regular fa-id-card"></i>
+          <span>Personal Information</span>
+        </a>
+        <a href="wallet.html" class="drawer-item-btn">
+          <i class="fa-solid fa-wallet"></i>
+          <span>Wallet</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <a href="help.html" class="drawer-item-btn">
+          <i class="fa-regular fa-circle-question"></i>
+          <span>Help &amp; Support</span>
+        </a>
+        <a href="privacy.html" class="drawer-item-btn">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Privacy Policy</span>
+        </a>
+        <a href="terms.html" class="drawer-item-btn">
+          <i class="fa-regular fa-file-lines"></i>
+          <span>Terms of Service</span>
+        </a>
+        <a href="about.html" class="drawer-item-btn">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>About</span>
+        </a>
+
+        <div class="drawer-divider"></div>
+
+        <button type="button" class="drawer-item-btn" id="drawerLogoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+        <a href="delete-account.html" class="drawer-item-btn danger-item" id="drawerDeleteAccountBtn">
+          <i class="fa-regular fa-trash-can"></i>
+          <span>Delete Account</span>
+        </a>
+      </div>
+    </aside>
+    <!-- Main Personal Information Content -->
+    <main class="main-stream">
+      <div class="pinfo-wrap">
+        <div id="pinfoGuestBox" class="pinfo-editor-card hidden">
+          <div class="empty-box" style="padding:18px;">
+            <i class="fa-regular fa-user"></i>
+            <h3>Please log in first</h3>
+            <p>Sign in to edit your profile photo, username, bio, website link, and personal info.</p>
+            <div class="pinfo-btn-row" style="justify-content:center;margin-top:12px;">
+              <a href="login.html" class="btn-gold" style="text-decoration:none;">Log In</a>
+              <a href="signup.html" class="btn-outline" style="text-decoration:none;">Sign Up</a>
+            </div>
+          </div>
+        </div>
+
+        <form id="personalInfoEditorForm" class="pinfo-editor-card" novalidate>
+          <div class="pinfo-photo-row">
+            <button type="button" id="uploadProfilePhotoBtn" class="pinfo-upload-btn">
+              <i class="fa-regular fa-image"></i>
+              <span>Upload Profile Photo</span>
+            </button>
+            <input
+              type="file"
+              id="profilePhotoFileInput"
+              accept="image/*"
+              class="hidden"
+            />
+            <div id="pinfoAvatarPreview" class="pinfo-avatar-preview">A</div>
+          </div>
+
+          <div class="pinfo-field">
+            <label for="pinfoDisplayNameInput" class="pinfo-label">Display Name</label>
+            <input
+              id="pinfoDisplayNameInput"
+              type="text"
+              class="pinfo-input"
+              placeholder="Your display name"
+              maxlength="80"
+            />
+          </div>
+
+          <div class="pinfo-field">
+            <label for="pinfoUsernameInput" class="pinfo-label">User ID (Username)</label>
+            <input
+              id="pinfoUsernameInput"
+              type="text"
+              class="pinfo-input"
+              placeholder="e.g. atik_rahman"
+              maxlength="24"
+              autocomplete="username"
+            />
+            <span id="pinfoUsernameHint" class="pinfo-note">
+              3–24 chars (letters, numbers, underscore). Once updated, you can change it again after 3 months.
+            </span>
+          </div>
+
+          <div class="pinfo-field">
+            <label for="pinfoBioInput" class="pinfo-label">Bio</label>
+            <textarea
+              id="pinfoBioInput"
+              class="pinfo-textarea"
+              placeholder="Write a short bio..."
+              maxlength="300"
+            ></textarea>
+          </div>
+
+          <div class="pinfo-field">
+            <label for="pinfoWebsiteInput" class="pinfo-label">Website Link</label>
+            <input
+              id="pinfoWebsiteInput"
+              type="url"
+              class="pinfo-input"
+              placeholder="https://example.com"
+            />
+          </div>
+
+          <div class="pinfo-field">
+            <label for="pinfoPhoneInput" class="pinfo-label">Phone Number</label>
+            <input
+              id="pinfoPhoneInput"
+              type="tel"
+              class="pinfo-input"
+              placeholder="+880 1XXX-XXXXXX"
+              maxlength="30"
+            />
+          </div>
+
+          <div class="pinfo-field">
+            <label for="pinfoCountryInput" class="pinfo-label">Country</label>
+            <input
+              id="pinfoCountryInput"
+              type="text"
+              class="pinfo-input"
+              placeholder="e.g. Bangladesh"
+              maxlength="80"
+            />
+          </div>
+
+          <div class="pinfo-field">
+            <label for="pinfoGenderSelect" class="pinfo-label">Gender</label>
+            <select id="pinfoGenderSelect" class="pinfo-select">
+              <option value="">Select gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+          </div>
+
+          <div id="pinfoStatusMsg" class="pinfo-status" role="status" aria-live="polite"></div>
+
+          <div class="pinfo-btn-row">
+            <button type="submit" id="pinfoSaveBtn" class="pinfo-save-btn">Save Changes</button>
+            <button type="button" id="pinfoCancelBtn" class="pinfo-cancel-btn">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <a href="index.html" class="bnav-btn">
+        <i class="fa-solid fa-house"></i>
+        <span>Feed</span>
+      </a>
+      <a href="saved.html" class="bnav-btn">
+        <i class="fa-regular fa-bookmark"></i>
+        <span>Saved</span>
+      </a>
+      <a href="create.html" class="bnav-btn plus-bnav" title="Create Prompt">
+        <span class="plus-circle"><i class="fa-solid fa-plus"></i></span>
+        <span>Post</span>
+      </a>
+      <a href="notifications.html" class="bnav-btn" title="Notifications">
+        <i class="fa-regular fa-bell"></i>
+        <span>Alerts</span>
+      </a>
+      <a href="profile.html" id="bottomProfileTab" class="bnav-btn">
+        <i class="fa-regular fa-user"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const menuBtn = document.getElementById("pinfoMenuBtn");
+      const drawer = document.getElementById("pinfoSideDrawer");
+      const closeDrawerBtn = document.getElementById("closePinfoDrawerBtn");
+
+      function openDrawer() {
+        drawer?.classList.remove("hidden");
+      }
+
+      function closeDrawer() {
+        drawer?.classList.add("hidden");
+      }
+
+      menuBtn?.addEventListener("click", openDrawer);
+      closeDrawerBtn?.addEventListener("click", closeDrawer);
+      drawer?.addEventListener("click", (e) => {
+        if (e.target === drawer) closeDrawer();
+      });
+    })();
+  </script>
+  <script type="module" src="./personal-info.js"></script>
+  <script type="module" src="./msg-badge.js"></script>
+</body>
+</html>
