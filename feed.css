@@ -582,7 +582,16 @@ body {
   font-weight: 800;
 }
 
-.post-image,
+.post-image {
+  width: 100%;
+  height: auto;
+  max-height: 460px;
+  object-fit: contain;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #0d0d12;
+}
+
 .post-video {
   width: 100%;
   max-height: 360px;
@@ -591,17 +600,21 @@ body {
   border: 1px solid var(--border);
   background: #0d0d12;
 }
+
 .prompt-code {
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-left: 3px solid var(--gold);
   border-radius: 10px;
   padding: 12px 14px;
+  max-height: 170px;
+  overflow-y: auto;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.84rem;
   color: #e5e7eb;
   white-space: pre-wrap;
   word-break: break-word;
+  -webkit-overflow-scrolling: touch;
 }
 
 .post-note {
@@ -1060,6 +1073,7 @@ body {
   color: #4ade80;
   font-weight: 600;
 }
+
 .status-mini-dot {
   width: 7px;
   height: 7px;
