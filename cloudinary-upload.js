@@ -23,12 +23,19 @@ export async function uploadMediaToCloudinary(file) {
   formData.append("file", file);
   formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
 
-  const response = await fetch(endpoint, {
-    method: "POST",
-    body: formData
-  });
+  let response;
+  try {
+    response = await fetch(endpoint, {
+      method: "POST",
+      body: formData
+    });
+  } catch (networkErr) {
+    throw new Error(
+      networkErr?.message ? `Upload network error: ${networkErr.message}` : "Failed to fetch"
+    );
+  }
 
-  const data = await response.json();
+  const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.secure_url) {
     throw new Error(data?.error?.message || "Cloudinary upload failed.");
   }
