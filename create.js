@@ -114,6 +114,7 @@ async function loadUserProfileDoc(user) {
     return null;
   }
 }
+
 function setStatus(msg, type = "") {
   if (!statusText) return;
   statusText.textContent = msg;
@@ -277,6 +278,7 @@ videoInput?.addEventListener("change", (e) => {
 removeMediaBtn?.addEventListener("click", () => {
   clearMedia(true);
 });
+
 form?.addEventListener("submit", async (e) => {
   e.preventDefault();
   setStatus("");
@@ -386,6 +388,7 @@ form?.addEventListener("submit", async (e) => {
     setStatus(error?.message || (isEditMode ? "Failed to update post." : "Failed to publish post."), "error");
   }
 });
+
 async function handleCreateLogout() {
   try {
     await logoutUser();
